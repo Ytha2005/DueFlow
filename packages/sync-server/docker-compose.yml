@@ -1,0 +1,14 @@
+services:
+  dueflow-sync:
+    build:
+      context: ../..
+      dockerfile: packages/sync-server/Dockerfile
+    container_name: dueflow-sync-server
+    ports:
+      - "4789:4789"
+    volumes:
+      - dueflow_vault_data:/data/vaults
+    restart: unless-stopped
+
+volumes:
+  dueflow_vault_data:

@@ -1,0 +1,17 @@
+{
+  "version": "0.1.0",
+  "mandatory": false,
+  "minShellVersion": "0.1.0",
+  "publishedAt": "2026-12-29",
+  "notes": "DueFlow v0.1.0 首个正式版：多平台作业聚合、应用内直达提交、后台自动同步与免签名热更新",
+  "patch": {
+    "file": "DueFlow-0.1.0-patch.dfpatch",
+    "size": 151407,
+    "sha256": "1ddf50c69c8375619fa5a6b52575099ca6150bffb3e6ff935ef90f5d99011dde",
+    "urls": [
+      "https://pub-88819212f7fb4a5bb33f4fecda33450a.r2.dev/v0.1.0/DueFlow-0.1.0-patch.dfpatch",
+      "https://github.com/Ytha2005/DueFlow/releases/download/v0.1.0/DueFlow-0.1.0-patch.dfpatch"
+    ]
+  },
+  "fullDownloadUrl": "https://ythqwq.xyz/dueflow/#download"
+}

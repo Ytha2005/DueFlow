@@ -1,0 +1,18 @@
+{
+  "name": "@dueflow/sync-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "DueFlow 零知识端到端加密（E2EE）中转服务与手机 PWA 托管",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node dist/server.js",
+    "dev": "tsx src/server.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@dueflow/core": "0.1.0"
+  }
+}

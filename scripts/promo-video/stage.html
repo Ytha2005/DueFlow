@@ -1,0 +1,1290 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, initial-scale=1.0" />
+<title>DueFlow Promo Stage</title>
+<style>
+  :root {
+    --bg-canvas: #f6f7f9;
+    --bg-surface: #ffffff;
+    --bg-subtle: #eff1f4;
+    --border-hairline: rgba(15, 23, 42, 0.085);
+    --border-strong: rgba(15, 23, 42, 0.16);
+    --text-primary: #111827;
+    --text-secondary: #4b5563;
+    --text-muted: #6b7280;
+    --accent: #059669;
+    --accent-strong: #047857;
+    --accent-soft: rgba(5, 150, 105, 0.10);
+    --danger: #dc2626;
+    --amber: #b45309;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #f6f7f9;
+    color: #111827;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #f6f7f9;
+  }
+
+  .stage.dark-stage {
+    background: #0b0d11;
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  /* ===== SCENE 1: FRAGMENTED PLATFORMS ===== */
+  .s1-header {
+    position: absolute;
+    top: 150px;
+    left: 0;
+    right: 0;
+    text-align: center;
+  }
+  .s1-title {
+    font-size: 62px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: #111827;
+    line-height: 1.15;
+  }
+  .s1-sub {
+    margin-top: 18px;
+    font-size: 24px;
+    font-weight: 500;
+    color: #6b7280;
+    letter-spacing: -0.01em;
+  }
+  .s1-cards {
+    position: absolute;
+    inset: 0;
+  }
+  .frag-card {
+    position: absolute;
+    width: 390px;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.09);
+    border-radius: 12px;
+    padding: 20px 22px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+  }
+  .frag-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .frag-plat {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+  }
+  .frag-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+  }
+  .frag-due {
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .frag-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: #111827;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .frag-course {
+    margin-top: 4px;
+    font-size: 14px;
+    color: #6b7280;
+  }
+
+  /* ===== SCENE 2-4: APP WINDOW STAGE ===== */
+  .app-stage-caption {
+    position: absolute;
+    top: 56px;
+    left: 0;
+    right: 0;
+    text-align: center;
+  }
+  .app-stage-caption h2 {
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: #111827;
+    transition: color 0.3s;
+  }
+  .app-stage-caption p {
+    margin-top: 8px;
+    font-size: 19px;
+    color: #6b7280;
+  }
+  .dark-caption h2 { color: #f3f4f6 !important; }
+  .dark-caption p { color: #9ca3af !important; }
+
+  .mac-window {
+    position: absolute;
+    left: 50%;
+    top: 178px;
+    width: 1320px;
+    height: 820px;
+    margin-left: -660px;
+    background: var(--bg-canvas);
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 30px 90px rgba(15, 23, 42, 0.14), 0 4px 16px rgba(15, 23, 42, 0.05);
+    display: flex;
+    flex-direction: column;
+  }
+  .mac-window.dark {
+    --bg-canvas: #0f1115;
+    --bg-surface: #161920;
+    --bg-subtle: #1f242e;
+    --border-hairline: rgba(255, 255, 255, 0.085);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --text-primary: #f3f4f6;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --accent: #34d399;
+    --accent-strong: #10b981;
+    --accent-soft: rgba(52, 211, 153, 0.13);
+    --danger: #f87171;
+    --amber: #fbbf24;
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 36px 100px rgba(0, 0, 0, 0.55);
+  }
+
+  .win-header {
+    height: 60px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-hairline);
+    padding: 0 26px 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .win-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .traffic {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: 6px;
+  }
+  .traffic span {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .brand-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #047857;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+  }
+  .brand-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+  }
+  .seg-nav {
+    display: inline-flex;
+    background: var(--bg-subtle);
+    padding: 3px;
+    border-radius: 8px;
+    gap: 2px;
+  }
+  .seg-tab {
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .seg-tab.active {
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+  .seg-count {
+    font-size: 12px;
+    color: var(--accent-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .win-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sync-btn {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 8px;
+    background: #047857;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .win-body {
+    flex: 1;
+    padding: 26px 42px 32px;
+    overflow: hidden;
+    position: relative;
+  }
+  .win-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+
+  /* Filter Toolbar */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-hairline);
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 5;
+    background: var(--bg-canvas);
+  }
+  .task-scroll-mask {
+    overflow: hidden;
+    height: 645px;
+  }
+  .filter-pills {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 7px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+  .pill.active {
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+  .pill-dot { width: 8px; height: 8px; border-radius: 999px; }
+  .pill-n { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+  .filter-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .show-done-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border-radius: 7px;
+    font-size: 13px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+  .show-done-btn.on {
+    background: var(--bg-subtle);
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+  }
+  .mini-chk {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border-strong);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .show-done-btn.on .mini-chk {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .search-box {
+    width: 185px;
+    height: 32px;
+    border-radius: 7px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    padding: 0 11px 0 30px;
+    font-size: 13px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    position: relative;
+  }
+  .search-box svg {
+    position: absolute;
+    left: 10px;
+  }
+
+  /* Task Groups */
+  .bucket { margin-bottom: 24px; }
+  .bucket-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 0 4px 8px;
+  }
+  .bucket-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  .bucket-title.overdue { color: var(--danger); }
+  .bucket-cnt {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .sheet {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .task-row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
+    overflow: hidden;
+  }
+  .task-row:last-child { border-bottom: none; }
+  .chk-circle {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    border: 1.7px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .chk-circle.checked {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .p-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .task-main {
+    flex: 1;
+    min-width: 0;
+  }
+  .task-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.32;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .task-course {
+    margin-top: 2px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+  .task-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+  .task-time { text-align: right; }
+  .task-cd {
+    font-size: 16px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+    line-height: 1.3;
+  }
+  .task-cd.urgent { color: var(--danger); }
+  .task-cd.soon { color: var(--amber); }
+  .task-cd.done { color: var(--accent-strong); font-size: 14px; font-weight: 600; }
+  .task-cd.local-done { color: var(--text-muted); font-size: 14px; font-weight: 600; }
+  .task-due {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--text-muted);
+    opacity: 0.8;
+    font-variant-numeric: tabular-nums;
+  }
+  .jump-ic { color: var(--text-muted); opacity: 0.7; }
+
+  /* Connectors Table */
+  .conn-heading {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    padding: 0 4px 10px;
+  }
+  .conn-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .conn-row:last-child { border-bottom: none; }
+  .conn-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .conn-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .conn-name-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .conn-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .conn-badge {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+  }
+  .conn-meta {
+    margin-top: 3px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .conn-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .conn-seg {
+    display: inline-flex;
+    background: var(--bg-subtle);
+    padding: 2px;
+    border-radius: 7px;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-right: 4px;
+  }
+  .conn-seg span { padding: 4px 8px; border-radius: 5px; }
+  .conn-seg span.on { background: var(--bg-surface); color: var(--text-primary); font-weight: 600; }
+  .conn-select {
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    margin-right: 4px;
+  }
+  .btn-sub {
+    padding: 6px 11px;
+    border-radius: 7px;
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+    font-size: 12.5px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* Animated macOS Cursor */
+  #cursor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 34px;
+    height: 34px;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.22));
+  }
+  #click-ring {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    margin-left: -22px;
+    margin-top: -22px;
+    border-radius: 999px;
+    border: 2.5px solid #059669;
+    z-index: 55;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  /* ===== SCENE 5: LOCAL PRIVACY ARCHITECTURE ===== */
+  .s5-wrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 120px;
+  }
+  .s5-title {
+    font-size: 52px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: #111827;
+  }
+  .s5-sub {
+    margin-top: 12px;
+    font-size: 22px;
+    color: #6b7280;
+  }
+  .s5-diagram {
+    margin-top: 44px;
+    width: 1440px;
+    height: 360px;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .s5-pillars {
+    margin-top: 42px;
+    width: 1440px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 44px;
+  }
+  .s5-pillar {
+    border-top: 2px solid #111827;
+    padding-top: 18px;
+  }
+  .s5-pillar h3 {
+    font-size: 23px;
+    font-weight: 700;
+    color: #111827;
+  }
+  .s5-pillar p {
+    margin-top: 8px;
+    font-size: 17px;
+    line-height: 1.55;
+    color: #4b5563;
+  }
+
+  /* ===== SCENE 6: CLOSING SLATE ===== */
+  .s6-wrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .s6-logo {
+    width: 86px;
+    height: 86px;
+    border-radius: 20px;
+    background: #047857;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+  }
+  .s6-name {
+    margin-top: 28px;
+    font-size: 74px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    color: #111827;
+    line-height: 1;
+  }
+  .s6-tagline {
+    margin-top: 20px;
+    font-size: 28px;
+    font-weight: 500;
+    color: #4b5563;
+  }
+  .s6-specs {
+    margin-top: 46px;
+    display: inline-flex;
+    align-items: center;
+    gap: 24px;
+    padding: 14px 28px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.09);
+    font-size: 18px;
+    font-weight: 500;
+    color: #374151;
+  }
+  .s6-sep { width: 1px; height: 16px; background: rgba(15, 23, 42, 0.14); }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <!-- SCENE 1: Fragmented 7 Platforms -->
+  <div class="scene" id="scene1">
+    <div class="s1-header" id="s1-header">
+      <div class="s1-title">作业散在七个平台，每天都在切标签页</div>
+      <div class="s1-sub">学习通 · 雨课堂 · 智慧树 · 课堂派 · 中国大学 MOOC · 高校教务系统 · U校园</div>
+    </div>
+    <div class="s1-cards" id="s1-cards"></div>
+  </div>
+
+  <!-- SCENES 2-4: Live DueFlow Window Stage -->
+  <div class="scene" id="sceneApp">
+    <div class="app-stage-caption" id="app-caption">
+      <h2 id="cap-title">打开一个窗口，按截止时间排好全部作业</h2>
+      <p id="cap-sub">突出作业名、课程与精确倒计时，平台仅用左侧色点区分</p>
+    </div>
+
+    <div class="mac-window" id="mac-window">
+      <div class="win-header">
+        <div class="win-left">
+          <div class="traffic">
+            <span style="background:#ff5f57"></span>
+            <span style="background:#febc2e"></span>
+            <span style="background:#28c840"></span>
+          </div>
+          <div class="brand">
+            <div class="brand-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <span class="brand-name">DueFlow</span>
+          </div>
+          <div class="seg-nav">
+            <div class="seg-tab active" id="tab-focus">作业 <span class="seg-count" id="tab-count">9</span></div>
+            <div class="seg-tab" id="tab-connectors">账号连接</div>
+          </div>
+        </div>
+        <div class="win-right">
+          <div class="icon-btn" id="btn-theme">
+            <svg id="ic-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <svg id="ic-moon" style="display:none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </div>
+          <div class="sync-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+            <span>同步</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="win-body">
+        <div class="win-inner" id="view-focus">
+          <div class="filter-bar">
+            <div class="filter-pills" id="filter-pills"></div>
+            <div class="filter-right">
+              <div class="show-done-btn" id="btn-show-done">
+                <span class="mini-chk" id="mini-chk"></span>
+                <span>显示已完成</span>
+                <span class="pill-n" id="done-cnt">2</span>
+              </div>
+              <div class="search-box">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <span>搜索作业或课程</span>
+              </div>
+            </div>
+          </div>
+          <div class="task-scroll-mask">
+            <div id="task-lists"></div>
+          </div>
+        </div>
+
+        <div class="win-inner" id="view-connectors" style="display:none">
+          <div class="conn-heading">教学平台账号</div>
+          <div class="sheet" id="conn-rows"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="click-ring"></div>
+    <svg id="cursor" viewBox="0 0 32 32" fill="none">
+      <path d="M6 3L6 26L11.8 20.6L15.6 28.5L19.1 26.8L15.3 19L23 19L6 3Z" fill="#111827" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <!-- SCENE 5: Local-Only Privacy Architecture -->
+  <div class="scene" id="scene5">
+    <div class="s5-wrap">
+      <div class="s5-title" id="s5-title">100% 本地运行，严格只读</div>
+      <div class="s5-sub" id="s5-sub">所有会话与作业数据只留在你自己的电脑里</div>
+      <div class="s5-diagram" id="s5-diagram">
+        <svg width="1360" height="310" viewBox="0 0 1360 310" fill="none">
+          <!-- Left: 7 Official Platforms -->
+          <g font-family="-apple-system, PingFang SC, sans-serif">
+            <rect x="30" y="16" width="270" height="34" rx="7" fill="#f6f7f9" stroke="rgba(15,23,42,0.1)"/>
+            <circle cx="52" cy="33" r="5" fill="#2563EB"/><text x="68" y="38" fill="#111827" font-size="14" font-weight="600">超星学习通</text>
+
+            <rect x="30" y="57" width="270" height="34" rx="7" fill="#f6f7f9" stroke="rgba(15,23,42,0.1)"/>
+            <circle cx="52" cy="74" r="5" fill="#7C3AED"/><text x="68" y="79" fill="#111827" font-size="14" font-weight="600">雨课堂（标准 / 长江 / 荷塘 / 黄河）</text>
+
+            <rect x="30" y="98" width="270" height="34" rx="7" fill="#f6f7f9" stroke="rgba(15,23,42,0.1)"/>
+            <circle cx="52" cy="115" r="5" fill="#EA580C"/><text x="68" y="120" fill="#111827" font-size="14" font-weight="600">智慧树</text>
+
+            <rect x="30" y="139" width="270" height="34" rx="7" fill="#f6f7f9" stroke="rgba(15,23,42,0.1)"/>
+            <circle cx="52" cy="156" r="5" fill="#0891B2"/><text x="68" y="161" fill="#111827" font-size="14" font-weight="600">课堂派</text>
+
+            <rect x="30" y="180" width="270" height="34" rx="7" fill="#f6f7f9" stroke="rgba(15,23,42,0.1)"/>
+            <circle cx="52" cy="197" r="5" fill="#059669"/><text x="68" y="202" fill="#111827" font-size="14" font-weight="600">中国大学 MOOC</text>
+
+            <rect x="30" y="221" width="270" height="34" rx="7" fill="#f6f7f9" stroke="rgba(15,23,42,0.1)"/>
+            <circle cx="52" cy="238" r="5" fill="#4F46E5"/><text x="68" y="243" fill="#111827" font-size="14" font-weight="600">高校教务系统（西安交大等）</text>
+
+            <rect x="30" y="262" width="270" height="34" rx="7" fill="#f6f7f9" stroke="rgba(15,23,42,0.1)"/>
+            <circle cx="52" cy="279" r="5" fill="#DB2777"/><text x="68" y="284" fill="#111827" font-size="14" font-weight="600">U校园 5.0</text>
+          </g>
+
+          <!-- Flow Paths Left -> Center -->
+          <g id="flow-lines" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="6 5">
+            <path d="M300 33 C 420 33, 420 155, 520 155"/>
+            <path d="M300 74 C 410 74, 420 155, 520 155"/>
+            <path d="M300 115 C 400 115, 420 155, 520 155"/>
+            <path d="M300 156 L 520 156"/>
+            <path d="M300 197 C 400 197, 420 155, 520 155"/>
+            <path d="M300 238 C 410 238, 420 155, 520 155"/>
+            <path d="M300 279 C 420 279, 420 155, 520 155"/>
+          </g>
+
+          <!-- Center: Isolated Local Partitions -->
+          <rect x="520" y="78" width="330" height="156" rx="12" fill="#f6f7f9" stroke="#047857" stroke-width="2"/>
+          <rect x="544" y="102" width="112" height="24" rx="5" fill="rgba(5,150,105,0.12)"/>
+          <text x="556" y="119" fill="#047857" font-size="12.5" font-weight="700" font-family="-apple-system, PingFang SC">纯本机隔离分区</text>
+          <text x="544" y="156" fill="#111827" font-size="20" font-weight="700" font-family="-apple-system, PingFang SC">官方网页独立会话</text>
+          <text x="544" y="185" fill="#4b5563" font-size="14" font-family="-apple-system, PingFang SC">不存明文密码 · 无第三方中转服务器</text>
+          <text x="544" y="209" fill="#6b7280" font-size="13" font-family="ui-monospace, SFMono-Regular, monospace">persist:platform-&lt;id&gt;</text>
+
+          <!-- Flow Center -> Right -->
+          <path id="flow-out" d="M850 156 L 985 156" stroke="#059669" stroke-width="2.5" stroke-dasharray="7 5"/>
+          <polygon points="985,150 997,156 985,162" fill="#059669"/>
+
+          <!-- Right: DueFlow Local Board -->
+          <rect x="1002" y="78" width="328" height="156" rx="12" fill="#111827"/>
+          <rect x="1026" y="102" width="32" height="32" rx="8" fill="#047857"/>
+          <path d="M1035 118 L1040 123 L1050 113" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="1070" y="124" fill="#ffffff" font-size="21" font-weight="700" font-family="-apple-system, PingFang SC">DueFlow 桌面看板</text>
+          <text x="1026" y="162" fill="#d1d5db" font-size="14.5" font-family="-apple-system, PingFang SC">· 只读聚合全部课程作业与 DDL</text>
+          <text x="1026" y="188" fill="#d1d5db" font-size="14.5" font-family="-apple-system, PingFang SC">· 每 30 分钟静默刷新 + 25 分钟会话保活</text>
+          <text x="1026" y="214" fill="#d1d5db" font-size="14.5" font-family="-apple-system, PingFang SC">· 点击直达官方页面交作业，不挤掉线</text>
+        </svg>
+      </div>
+      <div class="s5-pillars" id="s5-pillars">
+        <div class="s5-pillar">
+          <h3>官方扫码，不存密码</h3>
+          <p>每个平台独立弹出官方登录页，凭据仅存在你本机的系统应用目录中。</p>
+        </div>
+        <div class="s5-pillar">
+          <h3>只读汇总，绝不刷课</h3>
+          <p>只读取作业清单与截止时间，不涉及自动挂机、自动答题或绕过验证。</p>
+        </div>
+        <div class="s5-pillar">
+          <h3>应用内交作业，关窗即消</h3>
+          <p>点击作业直接复用已登录 Cookie 打开官网提交页，交完关闭窗口自动更新。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 6: Closing Slate -->
+  <div class="scene" id="scene6">
+    <div class="s6-wrap" id="s6-wrap">
+      <div class="s6-logo">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+      </div>
+      <div class="s6-name">DueFlow</div>
+      <div class="s6-tagline">把七个平台的作业，收进一个干净窗口</div>
+      <div class="s6-specs">
+        <span>开源免费 · MIT</span>
+        <span class="s6-sep"></span>
+        <span>macOS Apple Silicon</span>
+        <span class="s6-sep"></span>
+        <span>Windows x64</span>
+        <span class="s6-sep"></span>
+        <span>Chrome / Edge 插件</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const PLATFORMS = [
+    { id: 'chaoxing', name: '超星学习通', short: '学习通', color: '#2563EB', bg: 'rgba(37,99,235,0.12)', acc: '林同学', courses: 6, tasks: 27 },
+    { id: 'yuketang', name: '雨课堂', short: '雨课堂', color: '#7C3AED', bg: 'rgba(124,58,237,0.12)', acc: '长江雨课堂', courses: 2, tasks: 8, variant: true },
+    { id: 'zhihuishu', name: '智慧树', short: '智慧树', color: '#EA580C', bg: 'rgba(234,88,12,0.12)', acc: '孙同学', courses: 2, tasks: 22 },
+    { id: 'ketangpai', name: '课堂派', short: '课堂派', color: '#0891B2', bg: 'rgba(8,145,178,0.12)', acc: '陈同学', courses: 2, tasks: 3 },
+    { id: 'icourse163', name: '中国大学 MOOC', short: '大学MOOC', color: '#059669', bg: 'rgba(5,150,105,0.12)', acc: '慕课账号', courses: 4, tasks: 12 },
+    { id: 'campus', name: '教务系统', short: '教务系统', color: '#4F46E5', bg: 'rgba(79,70,229,0.12)', acc: '思源学堂', courses: 5, tasks: 14, school: true },
+    { id: 'unipus', name: 'U校园（Unipus）', short: 'U校园', color: '#DB2777', bg: 'rgba(219,39,119,0.12)', acc: 'U校园 5.0', courses: 2, tasks: 6 },
+  ];
+  const PMAP = Object.fromEntries(PLATFORMS.map(p => [p.id, p]));
+
+  const FRAG_CARDS = [
+    { plat: 'ketangpai', title: '第 3 次实验作业：单周期 RISC-V CPU 仿真报告', course: '计算机组成原理', due: '剩余 3h12m', color: '#dc2626', x: 165, y: 375, rot: -4.5 },
+    { plat: 'chaoxing', title: '第 7 次作业：Dijkstra 与 Kruskal 手算推导', course: '数据结构与算法', due: '剩余 5h25m', color: '#dc2626', x: 640, y: 345, rot: 2.2 },
+    { plat: 'yuketang', title: '第 5 章预习作业（可补交）', course: '概率论与数理统计', due: '已逾期 4h15m', color: '#dc2626', x: 1180, y: 380, rot: 4.1 },
+    { plat: 'campus', title: 'ch12-Mass-Storage Structure', course: '操作系统原理I', due: '周三 18:00', color: '#374151', x: 250, y: 590, rot: 3.1 },
+    { plat: 'zhihuishu', title: 'Unit 6 英文短文写作作业', course: '大学英语（四）', due: '周三 22:00', color: '#374151', x: 755, y: 565, rot: -2.4 },
+    { plat: 'icourse163', title: '第 4 单元作业：分页机制与页面置换算法分析', course: '操作系统原理', due: '周四 23:30', color: '#374151', x: 1275, y: 600, rot: -3.2 },
+    { plat: 'unipus', title: 'Unit 5 视听说单元综合小测', course: '大英视听说B（1）', due: '周五 23:59', color: '#374151', x: 710, y: 780, rot: 1.5 },
+  ];
+
+  const TASKS = [
+    { id: 't0', plat: 'yuketang', bucket: 'overdue', title: '第 5 章预习作业（可补交）', course: '概率论与数理统计', cd: '已逾期 4h15m', due: '12月28日 周一 05:45', tone: 'urgent' },
+    { id: 't1', plat: 'ketangpai', bucket: 'today', title: '第 3 次实验作业：单周期 RISC-V CPU 仿真报告', course: '计算机组成原理', cd: '剩余 3h12m', due: '12月28日 周一 13:12', tone: 'urgent' },
+    { id: 't2', plat: 'chaoxing', bucket: 'today', title: '第 7 次作业：Dijkstra 与 Kruskal 手算推导', course: '数据结构与算法', cd: '剩余 5h25m', due: '12月28日 周一 15:25', tone: 'urgent' },
+    { id: 't3', plat: 'yuketang', bucket: 'today', title: '第 5 章课后作业：大数定律与中心极限定理', course: '概率论与数理统计', cd: '剩余 14h30m', due: '12月28日 周一 23:59', tone: 'soon' },
+    { id: 't4', plat: 'campus', bucket: 'week', title: 'ch12-Mass-Storage Structure', course: '操作系统原理I', cd: '剩余 2天8h', due: '12月30日 周三 18:00', tone: 'normal' },
+    { id: 't5', plat: 'chaoxing', bucket: 'week', title: '第 8 次作业：校园导航最短路径代码提交', course: '数据结构与算法', cd: '剩余 2天10h', due: '12月30日 周三 20:00', tone: 'normal' },
+    { id: 't6', plat: 'zhihuishu', bucket: 'week', title: 'Unit 6 英文短文写作作业', course: '大学英语（四）', cd: '剩余 2天12h', due: '12月30日 周三 22:00', tone: 'normal' },
+    { id: 't7', plat: 'icourse163', bucket: 'week', title: '第 4 单元作业：分页机制与页面置换算法分析', course: '操作系统原理', cd: '剩余 3天13h', due: '12月31日 周四 23:30', tone: 'normal' },
+    { id: 't8', plat: 'ketangpai', bucket: 'week', title: '第 6 次书面作业：Cache 映射方式与命中率计算', course: '计算机组成原理', cd: '剩余 4天13h', due: '1月1日 周五 23:59', tone: 'normal' },
+  ];
+
+  const DONE_TASKS = [
+    { id: 'd1', plat: 'chaoxing', title: '第 6 次作业：二叉树遍历与哈夫曼编码', course: '数据结构与算法', due: '12月27日 周日 22:00', local: false },
+    { id: 'd2', plat: 'unipus', title: '课堂小测 2026/12/23', course: '大英读写B(1)', due: '12月27日 周日 18:56', local: false },
+  ];
+
+  // Build Scene 1 DOM
+  const s1Cards = document.getElementById('s1-cards');
+  FRAG_CARDS.forEach((c, idx) => {
+    const p = PMAP[c.plat];
+    const el = document.createElement('div');
+    el.className = 'frag-card';
+    el.id = 'frag-' + idx;
+    el.innerHTML = `
+      <div class="frag-top">
+        <span class="frag-plat"><span class="frag-dot" style="background:${p.color}"></span>${p.name}</span>
+        <span class="frag-due" style="color:${c.color}">${c.due}</span>
+      </div>
+      <div class="frag-title">${c.title}</div>
+      <div class="frag-course">${c.course}</div>
+    `;
+    s1Cards.appendChild(el);
+  });
+
+  // Build Connectors DOM
+  const connRows = document.getElementById('conn-rows');
+  PLATFORMS.forEach((p) => {
+    const row = document.createElement('div');
+    row.className = 'conn-row';
+    const extra = p.variant
+      ? `<div class="conn-seg"><span>标准版</span><span class="on">长江</span><span>荷塘</span><span>黄河</span></div>`
+      : p.school
+        ? `<div class="conn-select">西安交通大学（lms.xjtu.edu.cn）</div>`
+        : '';
+    row.innerHTML = `
+      <div class="conn-left">
+        <div class="conn-avatar" style="background:${p.bg};color:${p.color}">${p.short.slice(0,2)}</div>
+        <div>
+          <div class="conn-name-row">
+            <span class="conn-name">${p.name}</span>
+            <span class="conn-badge">已连接</span>
+          </div>
+          <div class="conn-meta">${p.acc} · ${p.courses} 门课 · ${p.tasks} 项 · 刚刚同步</div>
+        </div>
+      </div>
+      <div class="conn-actions">
+        ${extra}
+        <span class="btn-sub">扫码登录</span>
+        <span class="btn-sub">网页登录</span>
+        <span class="btn-sub">同步</span>
+      </div>
+    `;
+    connRows.appendChild(row);
+  });
+
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const easeOut = (x) => 1 - Math.pow(1 - clamp01(x), 3);
+  const easeInOut = (x) => {
+    const t = clamp01(x);
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  };
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  let lastStateKey = '';
+
+  function renderFocusList(filterPlat, t1Checked, t1Collapse, showDone) {
+    const stateKey = `${filterPlat}|${t1Checked}|${Math.round(t1Collapse * 20)}|${showDone}`;
+    if (stateKey === lastStateKey) return;
+    lastStateKey = stateKey;
+
+    const pending = TASKS.filter((tk) => !(tk.id === 't1' && t1Collapse >= 0.99));
+    const visiblePending = filterPlat === 'all' ? pending : pending.filter((tk) => tk.plat === filterPlat);
+    const donePool = t1Collapse >= 0.99
+      ? [{ id: 't1-done', plat: 'ketangpai', title: TASKS[1].title, course: TASKS[1].course, due: TASKS[1].due, local: true }, ...DONE_TASKS]
+      : DONE_TASKS;
+
+    const activeCount = t1Checked ? 8 : 9;
+    document.getElementById('tab-count').textContent = String(activeCount);
+    document.getElementById('done-cnt').textContent = String(donePool.length);
+
+    const showDoneBtn = document.getElementById('btn-show-done');
+    showDoneBtn.className = 'show-done-btn' + (showDone ? ' on' : '');
+    document.getElementById('mini-chk').innerHTML = showDone
+      ? `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M20 6 9 17l-5-5"/></svg>`
+      : '';
+
+    // Pills
+    const pool = showDone ? [...pending, ...donePool] : pending;
+    const pillsEl = document.getElementById('filter-pills');
+    const pillIds = ['chaoxing', 'yuketang', 'zhihuishu', 'ketangpai', 'icourse163', 'campus'];
+    let pillsHtml = `<div class="pill ${filterPlat === 'all' ? 'active' : ''}" id="pill-all">全部 <span class="pill-n">${pool.length}</span></div>`;
+    for (const pid of pillIds) {
+      const p = PMAP[pid];
+      const cnt = pool.filter((x) => x.plat === pid).length;
+      if (cnt === 0) continue;
+      pillsHtml += `<div class="pill ${filterPlat === pid ? 'active' : ''}" id="pill-${pid}"><span class="pill-dot" style="background:${p.color}"></span><span>${p.short}</span><span class="pill-n">${cnt}</span></div>`;
+    }
+    pillsEl.innerHTML = pillsHtml;
+
+    const buckets = [
+      { key: 'overdue', label: '已逾期', overdue: true },
+      { key: 'today', label: '今天截止' },
+      { key: 'week', label: '本周' },
+    ];
+
+    let html = '';
+    for (const b of buckets) {
+      const items = visiblePending.filter((x) => x.bucket === b.key);
+      if (items.length === 0) continue;
+      const shownCount = items.filter((x) => !(x.id === 't1' && t1Checked)).length;
+      html += `<div class="bucket">
+        <div class="bucket-head">
+          <span class="bucket-title ${b.overdue ? 'overdue' : ''}">${b.label}</span>
+          <span class="bucket-cnt">${Math.max(0, shownCount)}</span>
+        </div>
+        <div class="sheet">`;
+      for (const tk of items) {
+        const p = PMAP[tk.plat];
+        const isT1 = tk.id === 't1';
+        const checked = isT1 && t1Checked;
+        const collapse = isT1 ? t1Collapse : 0;
+        const rowStyle = collapse > 0
+          ? `max-height:${Math.round(74 * (1 - collapse))}px;padding-top:${Math.round(14 * (1 - collapse))}px;padding-bottom:${Math.round(14 * (1 - collapse))}px;opacity:${(1 - collapse).toFixed(2)};border-bottom-width:${collapse > 0.7 ? 0 : 1}px;`
+          : '';
+        html += `<div class="task-row" id="row-${tk.id}" style="${rowStyle}">
+          <div class="chk-circle ${checked ? 'checked' : ''}" id="chk-${tk.id}">
+            ${checked ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>` : ''}
+          </div>
+          <span class="p-dot" style="background:${p.color};opacity:${checked ? 0.45 : 0.92}"></span>
+          <div class="task-main" style="opacity:${checked ? 0.5 : 1}">
+            <div class="task-title" style="${checked ? 'text-decoration:line-through' : ''}">${tk.title}</div>
+            <div class="task-course">${tk.course}</div>
+          </div>
+          <div class="task-right">
+            <div class="task-time">
+              <div class="task-cd ${tk.tone === 'urgent' ? 'urgent' : tk.tone === 'soon' ? 'soon' : ''}">${checked ? '已标记' : tk.cd}</div>
+              <div class="task-due">${tk.due}</div>
+            </div>
+            <svg class="jump-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+          </div>
+        </div>`;
+      }
+      html += `</div></div>`;
+    }
+
+    if (showDone) {
+      const doneShown = filterPlat === 'all' ? donePool : donePool.filter((x) => x.plat === filterPlat);
+      html += `<div class="bucket">
+        <div class="bucket-head">
+          <span class="bucket-title" style="color:var(--text-muted)">已完成</span>
+          <span class="bucket-cnt">${doneShown.length}</span>
+        </div>
+        <div class="sheet">`;
+      for (const tk of doneShown) {
+        const p = PMAP[tk.plat];
+        html += `<div class="task-row">
+          <div class="chk-circle checked" style="opacity:${tk.local ? 1 : 0.85}">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <span class="p-dot" style="background:${p.color};opacity:0.55"></span>
+          <div class="task-main" style="opacity:0.75">
+            <div class="task-title" style="font-weight:500">${tk.title}</div>
+            <div class="task-course">${tk.course}</div>
+          </div>
+          <div class="task-right">
+            <div class="task-time">
+              <div class="task-cd ${tk.local ? 'local-done' : 'done'}">${tk.local ? '已标记' : '已提交'}</div>
+              <div class="task-due">${tk.due}</div>
+            </div>
+            <svg class="jump-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+          </div>
+        </div>`;
+      }
+      html += `</div></div>`;
+    }
+
+    document.getElementById('task-lists').innerHTML = html;
+  }
+
+  function getCursorPos(t) {
+    // Keyframe waypoints in 1920x1080 coordinates
+    const pts = [
+      { t: 9.7, x: 1180, y: 660 },
+      { t: 10.75, x: 538, y: 280 },
+      { t: 11.4, x: 538, y: 280 },
+      { t: 12.05, x: 465, y: 280 },
+      { t: 12.35, x: 465, y: 280 },
+      { t: 12.95, x: 468, y: 500 },
+      { t: 13.55, x: 468, y: 500 },
+      { t: 14.25, x: 1192, y: 280 },
+      { t: 14.95, x: 1192, y: 280 },
+      { t: 15.40, x: 640, y: 208 },
+      { t: 17.20, x: 640, y: 208 },
+      { t: 17.85, x: 1487, y: 208 },
+      { t: 18.25, x: 1487, y: 208 },
+      { t: 18.60, x: 564, y: 208 },
+      { t: 19.60, x: 1200, y: 540 },
+    ];
+    if (t <= pts[0].t) return { x: pts[0].x, y: pts[0].y };
+    for (let i = 0; i < pts.length - 1; i++) {
+      if (t <= pts[i + 1].t) {
+        const p = easeInOut((t - pts[i].t) / (pts[i + 1].t - pts[i].t));
+        return { x: lerp(pts[i].x, pts[i + 1].x, p), y: lerp(pts[i].y, pts[i + 1].y, p) };
+      }
+    }
+    return pts[pts.length - 1];
+  }
+
+  const CLICK_TIMES = [10.90, 12.20, 13.10, 14.40, 15.50, 18.00, 18.70];
+
+  window.__seekTo = function(t) {
+    const stage = document.getElementById('stage');
+    const s1 = document.getElementById('scene1');
+    const sApp = document.getElementById('sceneApp');
+    const s5 = document.getElementById('scene5');
+    const s6 = document.getElementById('scene6');
+    const macWin = document.getElementById('mac-window');
+    const appCap = document.getElementById('app-caption');
+
+    // Dark stage transition during 18.0 -> 20.0
+    const isDark = t >= 18.0 && t < 20.05;
+    stage.className = 'stage' + (isDark ? ' dark-stage' : '');
+    macWin.className = 'mac-window' + (isDark ? ' dark' : '');
+    appCap.className = 'app-stage-caption' + (isDark ? ' dark-caption' : '');
+    document.getElementById('ic-sun').style.display = isDark ? 'none' : 'block';
+    document.getElementById('ic-moon').style.display = isDark ? 'block' : 'none';
+
+    // === SCENE 1: 0.0 -> 4.3 ===
+    const s1Op = t < 3.4 ? 1 : 1 - easeInOut((t - 3.4) / 0.85);
+    s1.style.opacity = t < 4.35 ? s1Op.toFixed(3) : '0';
+    if (t < 4.35) {
+      const hIn = easeOut(t / 0.7);
+      const s1H = document.getElementById('s1-header');
+      s1H.style.opacity = hIn.toFixed(3);
+      s1H.style.transform = `translateY(${lerp(28, 0, hIn).toFixed(1)}px)`;
+
+      const gather = easeInOut((t - 3.05) / 0.95);
+      FRAG_CARDS.forEach((c, idx) => {
+        const el = document.getElementById('frag-' + idx);
+        const appear = easeOut((t - (0.35 + idx * 0.17)) / 0.55);
+        const x = lerp(c.x, 765, gather);
+        const y = lerp(c.y + lerp(36, 0, appear), 510, gather);
+        const rot = lerp(c.rot, 0, gather);
+        const sc = lerp(lerp(0.92, 1, appear), 0.78, gather);
+        el.style.opacity = (appear * (1 - gather * 0.75)).toFixed(3);
+        el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+      });
+    }
+
+    // === SCENES 2-4: 3.85 -> 20.2 ===
+    if (t >= 3.8 && t <= 20.3) {
+      const enter = easeOut((t - 3.85) / 0.75);
+      const exit = t > 19.55 ? easeInOut((t - 19.55) / 0.55) : 0;
+      sApp.style.opacity = (enter * (1 - exit)).toFixed(3);
+      const winScale = lerp(0.94, 1.0, enter) * lerp(1.0, 0.96, exit);
+      const winY = lerp(38, 0, enter) + lerp(0, -18, exit);
+      macWin.style.transform = `translateY(${winY.toFixed(1)}px) scale(${winScale.toFixed(4)})`;
+
+      // Captions per phase
+      const capTitle = document.getElementById('cap-title');
+      const capSub = document.getElementById('cap-sub');
+      if (t < 9.5) {
+        capTitle.textContent = '打开一个窗口，按截止时间排好全部作业';
+        capSub.textContent = '突出作业名、课程与精确倒计时，平台仅用左侧色点区分';
+      } else if (t < 15.1) {
+        capTitle.textContent = '按平台筛选，勾选完成立刻消失';
+        capSub.textContent = '在官网交完后自动同步消掉，随时可打开「显示已完成」回顾';
+      } else if (t < 18.0) {
+        capTitle.textContent = '七大平台官方扫码直连，免去重复切换';
+        capSub.textContent = '支持多版本雨课堂、高校教务系统与 U校园 5.0，后台定时自动同步';
+      } else {
+        capTitle.textContent = '深浅色随系统切换，夜间赶 DDL 更护眼';
+        capSub.textContent = '点击作业直接在应用内打开官方提交页，复用本地会话不挤掉线';
+      }
+
+      // Tabs
+      const onConnectors = t >= 15.5 && t < 18.7;
+      document.getElementById('view-focus').style.display = onConnectors ? 'none' : 'block';
+      document.getElementById('view-connectors').style.display = onConnectors ? 'block' : 'none';
+      document.getElementById('tab-focus').className = 'seg-tab' + (onConnectors ? '' : ' active');
+      document.getElementById('tab-connectors').className = 'seg-tab' + (onConnectors ? ' active' : '');
+
+      // Interactive focus state
+      const filterPlat = (t >= 10.9 && t < 12.2) ? 'chaoxing' : 'all';
+      const t1Checked = t >= 13.1;
+      const t1Collapse = t < 13.38 ? 0 : easeInOut((t - 13.38) / 0.42);
+      const showDone = t >= 14.4 && t < 18.65;
+      renderFocusList(filterPlat, t1Checked, t1Collapse, showDone);
+
+      // Scroll task list below pinned filter bar when showDone opens so bottom completed section is fully visible
+      const taskLists = document.getElementById('task-lists');
+      const panY = showDone ? lerp(0, -370, easeInOut((t - 14.42) / 0.55)) : 0;
+      taskLists.style.transform = `translateY(${panY.toFixed(1)}px)`;
+
+      // Cursor & Click Ripple
+      const cursor = document.getElementById('cursor');
+      const ring = document.getElementById('click-ring');
+      if (t >= 9.7 && t <= 19.4) {
+        const cIn = easeOut((t - 9.7) / 0.35);
+        const cOut = t > 19.0 ? 1 - easeInOut((t - 19.0) / 0.35) : 1;
+        const pos = getCursorPos(t);
+        let clickScale = 1;
+        let ringOp = 0;
+        let ringSc = 0.4;
+        for (const ct of CLICK_TIMES) {
+          const dt = t - ct;
+          if (dt >= -0.05 && dt <= 0.12) clickScale = 0.86;
+          if (dt >= 0 && dt <= 0.38) {
+            const rp = dt / 0.38;
+            ringOp = (1 - rp) * 0.85;
+            ringSc = lerp(0.35, 1.35, easeOut(rp));
+          }
+        }
+        cursor.style.opacity = (cIn * cOut).toFixed(3);
+        cursor.style.transform = `translate(${pos.x.toFixed(1)}px, ${pos.y.toFixed(1)}px) scale(${clickScale})`;
+        ring.style.opacity = ringOp.toFixed(3);
+        ring.style.transform = `translate(${(pos.x + 6).toFixed(1)}px, ${(pos.y + 4).toFixed(1)}px) scale(${ringSc.toFixed(3)})`;
+      } else {
+        cursor.style.opacity = '0';
+        ring.style.opacity = '0';
+      }
+    } else {
+      sApp.style.opacity = '0';
+    }
+
+    // === SCENE 5: 19.95 -> 23.3 ===
+    if (t >= 19.9 && t <= 23.4) {
+      const enter = easeOut((t - 19.95) / 0.6);
+      const exit = t > 22.8 ? easeInOut((t - 22.8) / 0.45) : 0;
+      s5.style.opacity = (enter * (1 - exit)).toFixed(3);
+      s5.style.transform = `translateY(${lerp(24, 0, enter).toFixed(1)}px)`;
+      const dashOff = -((t - 19.9) * 34);
+      document.getElementById('flow-lines').setAttribute('stroke-dashoffset', dashOff.toFixed(1));
+      document.getElementById('flow-out').setAttribute('stroke-dashoffset', (dashOff * 1.2).toFixed(1));
+    } else {
+      s5.style.opacity = '0';
+    }
+
+    // === SCENE 6: 23.0 -> 26.0 ===
+    if (t >= 23.0) {
+      const enter = easeOut((t - 23.05) / 0.75);
+      s6.style.opacity = enter.toFixed(3);
+      const wrap = document.getElementById('s6-wrap');
+      wrap.style.transform = `translateY(${lerp(24, 0, enter).toFixed(1)}px) scale(${lerp(0.96, 1, enter).toFixed(4)})`;
+    } else {
+      s6.style.opacity = '0';
+    }
+  };
+
+  window.__seekTo(0);
+})();
+</script>
+</body>
+</html>

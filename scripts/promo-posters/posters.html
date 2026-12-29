@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1200, initial-scale=1.0" />
+<title>DueFlow Editorial Posters</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 1200px;
+    height: 1600px;
+    overflow: hidden;
+    background: #f4f2ec;
+    color: #18181b;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .poster {
+    display: none;
+    position: relative;
+    width: 1200px;
+    height: 1600px;
+    padding: 84px 82px 76px;
+    background: #f4f2ec;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .poster.active { display: flex; }
+
+  /* Subtle warm editorial top & bottom meta bar */
+  .top-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 22px;
+    border-bottom: 1.5px solid rgba(24, 24, 27, 0.12);
+    font-size: 20px;
+    font-weight: 600;
+    color: #52525b;
+    letter-spacing: -0.01em;
+  }
+  .brand-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    color: #18181b;
+    font-weight: 700;
+    font-size: 22px;
+  }
+  .brand-sq {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: #047857;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .page-idx {
+    font-variant-numeric: tabular-nums;
+    color: #71717a;
+    font-weight: 600;
+  }
+
+  .bottom-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 22px;
+    border-top: 1.5px solid rgba(24, 24, 27, 0.12);
+    font-size: 19px;
+    color: #52525b;
+    font-weight: 500;
+  }
+  .bottom-meta strong {
+    color: #18181b;
+    font-weight: 700;
+  }
+
+  .tabular { font-variant-numeric: tabular-nums; }
+  .pdot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+
+  /* ===== POSTER 1: COVER ===== */
+  .p1-hero {
+    margin-top: 44px;
+  }
+  .p1-title {
+    font-size: 80px;
+    font-weight: 800;
+    line-height: 1.16;
+    letter-spacing: -0.035em;
+    color: #18181b;
+  }
+  .p1-title em {
+    font-style: normal;
+    color: #047857;
+  }
+  .p1-sub {
+    margin-top: 26px;
+    font-size: 28px;
+    line-height: 1.5;
+    color: #52525b;
+    font-weight: 500;
+  }
+
+  .p1-visual {
+    margin-top: 42px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+  }
+  .p1-sources {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .src-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 13px 12px;
+    border-radius: 9px;
+    background: #ffffff;
+    border: 1px solid rgba(24, 24, 27, 0.09);
+    font-size: 18.5px;
+    font-weight: 600;
+    color: #27272a;
+    white-space: nowrap;
+  }
+  .src-chip.more {
+    background: transparent;
+    border-style: dashed;
+    border-color: rgba(24, 24, 27, 0.22);
+    color: #52525b;
+  }
+  .p1-arrow-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 4px 0;
+    color: #047857;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .p1-arrow-line {
+    flex: 1;
+    height: 1.5px;
+    background: rgba(4, 120, 87, 0.28);
+  }
+  .p1-window {
+    background: #ffffff;
+    border: 1.5px solid rgba(24, 24, 27, 0.14);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(24, 24, 27, 0.09);
+  }
+  .mini-bar {
+    height: 54px;
+    padding: 0 22px;
+    background: #fafaf9;
+    border-bottom: 1px solid rgba(24, 24, 27, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .dots { display: flex; gap: 8px; }
+  .dots i { width: 12px; height: 12px; border-radius: 999px; display: block; }
+  .mini-title { font-size: 17px; font-weight: 700; color: #18181b; }
+  .mini-cnt { font-size: 16px; font-weight: 600; color: #047857; }
+
+  .hw-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    border-bottom: 1px solid rgba(24, 24, 27, 0.075);
+  }
+  .hw-row:last-child { border-bottom: none; }
+  .hw-chk {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 2px solid rgba(24, 24, 27, 0.22);
+    flex-shrink: 0;
+  }
+  .hw-main { flex: 1; min-width: 0; }
+  .hw-name {
+    font-size: 22px;
+    font-weight: 700;
+    color: #18181b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hw-course {
+    margin-top: 4px;
+    font-size: 18px;
+    color: #52525b;
+    font-weight: 500;
+  }
+  .hw-right { text-align: right; flex-shrink: 0; }
+  .hw-cd { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .hw-cd.red { color: #dc2626; }
+  .hw-cd.amber { color: #b45309; }
+  .hw-cd.ink { color: #18181b; }
+  .hw-due { margin-top: 3px; font-size: 15px; color: #71717a; font-variant-numeric: tabular-nums; }
+
+  /* ===== POSTER 2: CLEAN BOARD FOCUS ===== */
+  .p-head { margin-top: 36px; }
+  .p-h1 {
+    font-size: 66px;
+    font-weight: 800;
+    line-height: 1.16;
+    letter-spacing: -0.03em;
+    color: #18181b;
+  }
+  .p-lead {
+    margin-top: 18px;
+    font-size: 25px;
+    line-height: 1.5;
+    color: #52525b;
+    font-weight: 500;
+  }
+
+  .p2-stage {
+    margin-top: 38px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 28px;
+  }
+  .p2-board {
+    background: #f6f7f9;
+    border: 1.5px solid rgba(24, 24, 27, 0.14);
+    border-radius: 14px;
+    padding: 26px 28px 30px;
+    box-shadow: 0 24px 60px rgba(24, 24, 27, 0.08);
+  }
+  .p2-filter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    margin-bottom: 20px;
+    font-size: 16px;
+    color: #52525b;
+    font-weight: 600;
+  }
+  .p2-pill-on {
+    background: #e4e7ec;
+    color: #111827;
+    padding: 6px 13px;
+    border-radius: 7px;
+  }
+  .p2-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px;
+  }
+  .p2-gtitle {
+    font-size: 16px;
+    font-weight: 700;
+    color: #52525b;
+    margin: 0 0 10px 4px;
+  }
+  .p2-gtitle.red { color: #dc2626; }
+  .p2-sheet {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .p2-sheet:last-child { margin-bottom: 0; }
+  .p2-notes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .p2-note {
+    border-top: 2px solid #18181b;
+    padding-top: 14px;
+  }
+  .p2-note strong {
+    display: block;
+    font-size: 22px;
+    font-weight: 700;
+    color: #18181b;
+  }
+  .p2-note span {
+    display: block;
+    margin-top: 6px;
+    font-size: 18px;
+    line-height: 1.5;
+    color: #52525b;
+  }
+
+  /* ===== POSTER 3: MULTI-PLATFORM SUPPORT ===== */
+  .p3-panel {
+    margin-top: 38px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+  }
+  .p3-sheet {
+    background: #ffffff;
+    border: 1.5px solid rgba(24, 24, 27, 0.12);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 22px 54px rgba(24, 24, 27, 0.07);
+  }
+  .p3-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 23px 28px;
+    border-bottom: 1px solid rgba(24, 24, 27, 0.075);
+  }
+  .p3-row:last-child { border-bottom: none; }
+  .p3-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .p3-av {
+    width: 48px;
+    height: 48px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .p3-name {
+    font-size: 24px;
+    font-weight: 700;
+    color: #18181b;
+    letter-spacing: -0.015em;
+  }
+  .p3-desc {
+    margin-top: 3px;
+    font-size: 18px;
+    color: #71717a;
+    font-weight: 500;
+  }
+  .p3-tag {
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: #f4f4f5;
+    color: #3f3f46;
+    font-size: 17px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .p3-more {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 28px;
+    border-radius: 12px;
+    border: 1.5px dashed rgba(24, 24, 27, 0.22);
+    background: rgba(255, 255, 255, 0.55);
+    font-size: 20px;
+    color: #3f3f46;
+    font-weight: 600;
+  }
+  .p3-more span:last-child {
+    color: #047857;
+    font-weight: 700;
+  }
+
+  /* ===== POSTER 4: LOCAL, READ-ONLY, FREE ===== */
+  .p4-body {
+    margin-top: 44px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .p4-list {
+    border-top: 2px solid #18181b;
+  }
+  .p4-item {
+    padding: 36px 0;
+    border-bottom: 1.5px solid rgba(24, 24, 27, 0.12);
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    gap: 36px;
+    align-items: baseline;
+  }
+  .p4-item h3 {
+    font-size: 32px;
+    font-weight: 800;
+    color: #18181b;
+    letter-spacing: -0.02em;
+  }
+  .p4-item p {
+    font-size: 23px;
+    line-height: 1.6;
+    color: #3f3f46;
+  }
+  .p4-cta-box {
+    margin-top: 48px;
+    background: #18181b;
+    color: #ffffff;
+    border-radius: 14px;
+    padding: 36px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .p4-cta-box h4 {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .p4-cta-box p {
+    margin-top: 8px;
+    font-size: 20px;
+    color: #a1a1aa;
+  }
+  .p4-pill {
+    padding: 14px 24px;
+    border-radius: 9px;
+    background: #047857;
+    color: #ffffff;
+    font-size: 21px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+  <!-- POSTER 1: COVER -->
+  <div class="poster" id="poster-1">
+    <div class="top-meta">
+      <div class="brand-inline">
+        <span class="brand-sq">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <span>DueFlow</span>
+      </div>
+      <span class="page-idx">01 / 04</span>
+    </div>
+
+    <div class="p1-hero">
+      <h1 class="p1-title">作业总忘交，<br/>不是不想写，<br/>是<em>散在太多平台</em>。</h1>
+      <p class="p1-sub">把分散在各个学习平台的作业和截止时间，合并进一个干净窗口。</p>
+    </div>
+
+    <div class="p1-visual">
+      <div class="p1-sources">
+        <span class="src-chip"><i class="pdot" style="background:#2563EB"></i>超星学习通</span>
+        <span class="src-chip"><i class="pdot" style="background:#7C3AED"></i>雨课堂</span>
+        <span class="src-chip"><i class="pdot" style="background:#EA580C"></i>智慧树</span>
+        <span class="src-chip"><i class="pdot" style="background:#0891B2"></i>课堂派</span>
+        <span class="src-chip"><i class="pdot" style="background:#059669"></i>中国大学 MOOC</span>
+        <span class="src-chip"><i class="pdot" style="background:#4F46E5"></i>校内教务</span>
+        <span class="src-chip"><i class="pdot" style="background:#DB2777"></i>U校园</span>
+        <span class="src-chip more">更多持续接入</span>
+      </div>
+
+      <div class="p1-arrow-row">
+        <span class="p1-arrow-line"></span>
+        <span>自动汇总到同一份待办清单</span>
+        <span class="p1-arrow-line"></span>
+      </div>
+
+      <div class="p1-window">
+        <div class="mini-bar">
+          <div class="dots">
+            <i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>
+          </div>
+          <span class="mini-title">DueFlow · 全部待交作业</span>
+          <span class="mini-cnt tabular">9 项待交</span>
+        </div>
+        <div class="hw-row">
+          <span class="hw-chk"></span>
+          <i class="pdot" style="background:#7C3AED"></i>
+          <div class="hw-main">
+            <div class="hw-name">第 5 章预习作业（可补交）</div>
+            <div class="hw-course">概率论与数理统计</div>
+          </div>
+          <div class="hw-right">
+            <div class="hw-cd red">已逾期 4h15m</div>
+            <div class="hw-due">12月28日 05:45</div>
+          </div>
+        </div>
+        <div class="hw-row">
+          <span class="hw-chk"></span>
+          <i class="pdot" style="background:#0891B2"></i>
+          <div class="hw-main">
+            <div class="hw-name">第 3 次实验作业：单周期 RISC-V CPU 仿真报告</div>
+            <div class="hw-course">计算机组成原理</div>
+          </div>
+          <div class="hw-right">
+            <div class="hw-cd red">剩余 3h12m</div>
+            <div class="hw-due">12月28日 13:12</div>
+          </div>
+        </div>
+        <div class="hw-row">
+          <span class="hw-chk"></span>
+          <i class="pdot" style="background:#2563EB"></i>
+          <div class="hw-main">
+            <div class="hw-name">第 7 次作业：Dijkstra 与 Kruskal 手算推导</div>
+            <div class="hw-course">数据结构与算法</div>
+          </div>
+          <div class="hw-right">
+            <div class="hw-cd red">剩余 5h25m</div>
+            <div class="hw-due">12月28日 15:25</div>
+          </div>
+        </div>
+        <div class="hw-row">
+          <span class="hw-chk"></span>
+          <i class="pdot" style="background:#4F46E5"></i>
+          <div class="hw-main">
+            <div class="hw-name">ch12-Mass-Storage Structure</div>
+            <div class="hw-course">操作系统原理I</div>
+          </div>
+          <div class="hw-right">
+            <div class="hw-cd ink">剩余 2天8h</div>
+            <div class="hw-due">12月30日 18:00</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-meta">
+      <span><strong>DueFlow</strong> · 高校多平台作业聚合工具</span>
+      <span>开源免费 · 纯本地运行</span>
+    </div>
+  </div>
+
+  <!-- POSTER 2: CLEAN FOCUS BOARD -->
+  <div class="poster" id="poster-2">
+    <div class="top-meta">
+      <div class="brand-inline">
+        <span class="brand-sq">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <span>DueFlow</span>
+      </div>
+      <span class="page-idx">02 / 04</span>
+    </div>
+
+    <div class="p-head">
+      <h1 class="p-h1">打开一个窗口，<br/>按截止时间排好。</h1>
+      <p class="p-lead">没有多余图表和无关功能，一眼只看作业名、课程和还剩多久。</p>
+    </div>
+
+    <div class="p2-stage">
+      <div class="p2-board">
+        <div class="p2-filter">
+          <span class="p2-pill-on">全部 9</span>
+          <span class="p2-pill"><i class="pdot" style="background:#2563EB"></i>学习通 2</span>
+          <span class="p2-pill"><i class="pdot" style="background:#7C3AED"></i>雨课堂 2</span>
+          <span class="p2-pill"><i class="pdot" style="background:#0891B2"></i>课堂派 2</span>
+          <span class="p2-pill"><i class="pdot" style="background:#EA580C"></i>智慧树 1</span>
+          <span class="p2-pill"><i class="pdot" style="background:#4F46E5"></i>教务 1</span>
+        </div>
+
+        <div class="p2-gtitle red">已逾期 1</div>
+        <div class="p2-sheet">
+          <div class="hw-row">
+            <span class="hw-chk"></span>
+            <i class="pdot" style="background:#7C3AED"></i>
+            <div class="hw-main">
+              <div class="hw-name">第 5 章预习作业（可补交）</div>
+              <div class="hw-course">概率论与数理统计</div>
+            </div>
+            <div class="hw-right">
+              <div class="hw-cd red">已逾期 4h15m</div>
+              <div class="hw-due">12月28日 周一 05:45</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p2-gtitle">今天截止 3</div>
+        <div class="p2-sheet">
+          <div class="hw-row">
+            <span class="hw-chk"></span>
+            <i class="pdot" style="background:#0891B2"></i>
+            <div class="hw-main">
+              <div class="hw-name">第 3 次实验作业：单周期 RISC-V CPU 仿真报告</div>
+              <div class="hw-course">计算机组成原理</div>
+            </div>
+            <div class="hw-right">
+              <div class="hw-cd red">剩余 3h12m</div>
+              <div class="hw-due">12月28日 周一 13:12</div>
+            </div>
+          </div>
+          <div class="hw-row">
+            <span class="hw-chk"></span>
+            <i class="pdot" style="background:#2563EB"></i>
+            <div class="hw-main">
+              <div class="hw-name">第 7 次作业：Dijkstra 与 Kruskal 手算推导</div>
+              <div class="hw-course">数据结构与算法</div>
+            </div>
+            <div class="hw-right">
+              <div class="hw-cd red">剩余 5h25m</div>
+              <div class="hw-due">12月28日 周一 15:25</div>
+            </div>
+          </div>
+          <div class="hw-row">
+            <span class="hw-chk"></span>
+            <i class="pdot" style="background:#7C3AED"></i>
+            <div class="hw-main">
+              <div class="hw-name">第 5 章课后作业：大数定律与中心极限定理</div>
+              <div class="hw-course">概率论与数理统计</div>
+            </div>
+            <div class="hw-right">
+              <div class="hw-cd amber">剩余 14h30m</div>
+              <div class="hw-due">12月28日 周一 23:59</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p2-gtitle">本周 5</div>
+        <div class="p2-sheet">
+          <div class="hw-row">
+            <span class="hw-chk"></span>
+            <i class="pdot" style="background:#EA580C"></i>
+            <div class="hw-main">
+              <div class="hw-name">Unit 6 英文短文写作作业</div>
+              <div class="hw-course">大学英语（四）</div>
+            </div>
+            <div class="hw-right">
+              <div class="hw-cd ink">剩余 2天12h</div>
+              <div class="hw-due">12月30日 周三 22:00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p2-notes">
+        <div class="p2-note">
+          <strong>主次分明</strong>
+          <span>突出作业名、课程与倒计时，平台仅用左侧色点区分。</span>
+        </div>
+        <div class="p2-note">
+          <strong>自动分组</strong>
+          <span>按已逾期、今天截止、本周自动排序，最急的永远在最上面。</span>
+        </div>
+        <div class="p2-note">
+          <strong>随时回看</strong>
+          <span>默认只看未交作业，勾选「显示已完成」可随时核对历史提交。</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-meta">
+      <span><strong>DueFlow</strong> · 一眼看完所有平台 DDL</span>
+      <span>支持浅色与深色模式</span>
+    </div>
+  </div>
+
+  <!-- POSTER 3: MULTI-PLATFORM SUPPORT -->
+  <div class="poster" id="poster-3">
+    <div class="top-meta">
+      <div class="brand-inline">
+        <span class="brand-sq">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <span>DueFlow</span>
+      </div>
+      <span class="page-idx">03 / 04</span>
+    </div>
+
+    <div class="p-head">
+      <h1 class="p-h1">支持多种学习平台，<br/>扫码登录即同步。</h1>
+      <p class="p-lead">各平台独立隔离，互不干扰；遇到未覆盖的学校或网站，应用内可直接反馈添加。</p>
+    </div>
+
+    <div class="p3-panel">
+      <div class="p3-sheet">
+        <div class="p3-row">
+          <div class="p3-left">
+            <div class="p3-av" style="background:rgba(37,99,235,0.12);color:#2563EB">学习</div>
+            <div>
+              <div class="p3-name">超星学习通</div>
+              <div class="p3-desc">在修课程与章节作业截止时间</div>
+            </div>
+          </div>
+          <span class="p3-tag">扫码 / 网页登录</span>
+        </div>
+
+        <div class="p3-row">
+          <div class="p3-left">
+            <div class="p3-av" style="background:rgba(124,58,237,0.12);color:#7C3AED">雨课</div>
+            <div>
+              <div class="p3-name">雨课堂</div>
+              <div class="p3-desc">支持标准版、长江、荷塘、黄河雨课堂</div>
+            </div>
+          </div>
+          <span class="p3-tag">多域名切换</span>
+        </div>
+
+        <div class="p3-row">
+          <div class="p3-left">
+            <div class="p3-av" style="background:rgba(234,88,12,0.12);color:#EA580C">智慧</div>
+            <div>
+              <div class="p3-name">智慧树</div>
+              <div class="p3-desc">共享课与翻转课作业同步及自动保活</div>
+            </div>
+          </div>
+          <span class="p3-tag">扫码 / 网页登录</span>
+        </div>
+
+        <div class="p3-row">
+          <div class="p3-left">
+            <div class="p3-av" style="background:rgba(8,145,178,0.12);color:#0891B2">课堂</div>
+            <div>
+              <div class="p3-name">课堂派</div>
+              <div class="p3-desc">平时作业与实验报告 DDL 汇总</div>
+            </div>
+          </div>
+          <span class="p3-tag">扫码 / 网页登录</span>
+        </div>
+
+        <div class="p3-row">
+          <div class="p3-left">
+            <div class="p3-av" style="background:rgba(5,150,105,0.12);color:#059669">大学</div>
+            <div>
+              <div class="p3-name">中国大学 MOOC</div>
+              <div class="p3-desc">在修慕课与校内 SPOC 单元作业</div>
+            </div>
+          </div>
+          <span class="p3-tag">扫码 / 网页登录</span>
+        </div>
+
+        <div class="p3-row">
+          <div class="p3-left">
+            <div class="p3-av" style="background:rgba(79,70,229,0.12);color:#4F46E5">教务</div>
+            <div>
+              <div class="p3-name">高校教务系统</div>
+              <div class="p3-desc">已接入西安交通大学思源学堂，更多高校持续适配</div>
+            </div>
+          </div>
+          <span class="p3-tag">按学校选择</span>
+        </div>
+
+        <div class="p3-row">
+          <div class="p3-left">
+            <div class="p3-av" style="background:rgba(219,39,119,0.12);color:#DB2777">U校</div>
+            <div>
+              <div class="p3-name">U校园 5.0（Unipus）</div>
+              <div class="p3-desc">大学英语云作业、小测与课程任务</div>
+            </div>
+          </div>
+          <span class="p3-tag">扫码 / 网页登录</span>
+        </div>
+      </div>
+
+      <div class="p3-more">
+        <span>学校用的是其他教务系统或作业平台？</span>
+        <span>应用内一键反馈接入 →</span>
+      </div>
+    </div>
+
+    <div class="bottom-meta">
+      <span><strong>DueFlow</strong> · 多平台聚合，持续更新</span>
+      <span>单平台限频互不影响</span>
+    </div>
+  </div>
+
+  <!-- POSTER 4: LOCAL, IN-APP SUBMIT, AUTO-SYNC -->
+  <div class="poster" id="poster-4">
+    <div class="top-meta">
+      <div class="brand-inline">
+        <span class="brand-sq">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <span>DueFlow</span>
+      </div>
+      <span class="page-idx">04 / 04</span>
+    </div>
+
+    <div class="p-head">
+      <h1 class="p-h1">点开直接交，<br/>装在自己电脑里。</h1>
+      <p class="p-lead">轻量、安心、省心，装好之后平时放着不管就能防忘交。</p>
+    </div>
+
+    <div class="p4-body">
+      <div class="p4-list">
+        <div class="p4-item">
+          <h3>不存密码，纯本地</h3>
+          <p>通过各平台独立官方窗口扫码或网页登录，会话与作业数据仅存在你自己的电脑里，不经过任何第三方服务器。</p>
+        </div>
+        <div class="p4-item">
+          <h3>应用内直达提交</h3>
+          <p>点击作业复用本地登录态直接打开官网作业页，免二次扫码、不挤掉线；提交完关闭窗口自动刷新，已交作业立刻消失。</p>
+        </div>
+        <div class="p4-item">
+          <h3>后台静默同步</h3>
+          <p>打开软件即同步，常驻后台每 30 分钟自动刷新、每 25 分钟会话保活，切回窗口也会按需补刷，随时看到最新 DDL。</p>
+        </div>
+      </div>
+
+      <div class="p4-cta-box">
+        <div>
+          <h4>DueFlow · 开源免费</h4>
+          <p>支持 macOS 与 Windows 桌面端</p>
+        </div>
+        <div class="p4-pill">MIT 开源</div>
+      </div>
+    </div>
+
+    <div class="bottom-meta">
+      <span><strong>DueFlow</strong> · 把多个平台的作业收进一个窗口</span>
+      <span>欢迎自用与 Star 支持</span>
+    </div>
+  </div>
+
+  <script>
+    window.__showPoster = (idx) => {
+      document.querySelectorAll('.poster').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('poster-' + idx);
+      if (target) target.classList.add('active');
+    };
+    window.__showPoster(1);
+  </script>
+</body>
+</html>

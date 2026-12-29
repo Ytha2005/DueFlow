@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "DueFlow — 高校作业与 DDL 聚合看板",
+  "version": "0.1.0",
+  "description": "纯本地汇总超星学习通、雨课堂、智慧树、课堂派、中国大学 MOOC、U校园与高校教务系统的作业与截止时间，防止忘交。",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "DueFlow — 查看待交作业",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.ketangpai.com/*",
+        "https://ucloud.unipus.cn/*",
+        "https://uai.unipus.cn/*"
+      ],
+      "js": ["token-bridge.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "permissions": ["storage", "cookies", "tabs", "scripting", "alarms"],
+  "host_permissions": [
+    "https://*.chaoxing.com/*",
+    "https://www.yuketang.cn/*",
+    "https://changjiang.yuketang.cn/*",
+    "https://pro.yuketang.cn/*",
+    "https://huanghe.yuketang.cn/*",
+    "https://*.zhihuishu.com/*",
+    "https://*.ketangpai.com/*",
+    "https://www.icourse163.org/*",
+    "https://*.unipus.cn/*",
+    "https://lms.xjtu.edu.cn/*",
+    "https://identity1.xjtu.edu.cn/*",
+    "https://login.xjtu.edu.cn/*",
+    "https://open.feishu.cn/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "optional_host_permissions": ["https://*/*"]
+}

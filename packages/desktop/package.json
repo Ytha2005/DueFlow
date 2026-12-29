@@ -1,0 +1,25 @@
+{
+  "name": "@dueflow/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "author": "DueFlow Contributors",
+  "description": "DueFlow 跨平台桌面端（macOS arm64 / Windows x64）",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --import tsx --test test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "node scripts/build.mjs && electron .",
+    "smoke": "node scripts/build.mjs && electron . --smoke",
+    "package:mac": "node scripts/build.mjs && electron-builder --mac --arm64",
+    "package:win": "node scripts/build.mjs && electron-builder --win --x64",
+    "package:dir": "node scripts/build.mjs && electron-builder --dir"
+  },
+  "dependencies": {
+    "@dueflow/core": "0.1.0"
+  },
+  "devDependencies": {
+    "electron": "35.7.5",
+    "electron-builder": "^26.0.12"
+  }
+}

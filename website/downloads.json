@@ -1,0 +1,48 @@
+{
+  "version": "0.1.0",
+  "releaseDate": "2026-12-29",
+  "githubRepo": "Ytha2005/DueFlow",
+  "files": {
+    "macArm64": {
+      "label": "macOS（Apple Silicon）",
+      "arch": "M1 / M2 / M3 / M4 · .dmg",
+      "file": "DueFlow-0.1.0-mac-arm64.dmg",
+      "size": "约 102 MB"
+    },
+    "winSetup": {
+      "label": "Windows（64 位安装版）",
+      "arch": "Windows 10/11 x64 · .exe",
+      "file": "DueFlow-0.1.0-win-x64-setup.exe",
+      "size": "约 87 MB"
+    }
+  },
+  "speedTest": {
+    "githubProbeUrl": "https://github.com/favicon.ico",
+    "githubFastThresholdMs": 1100,
+    "timeoutMs": 1800
+  },
+  "channels": [
+    {
+      "id": "cn",
+      "name": "高速直连（OSS）",
+      "ready": true,
+      "mirrors": [
+        {
+          "id": "r2",
+          "name": "Cloudflare R2",
+          "free": true,
+          "probeUrl": "https://pub-88819212f7fb4a5bb33f4fecda33450a.r2.dev/ping.txt",
+          "baseUrl": "https://pub-88819212f7fb4a5bb33f4fecda33450a.r2.dev/v0.1.0",
+          "ready": true
+        }
+      ]
+    },
+    {
+      "id": "github",
+      "name": "GitHub Releases",
+      "baseUrl": "https://github.com/Ytha2005/DueFlow/releases/download/v0.1.0",
+      "releasePage": "https://github.com/Ytha2005/DueFlow/releases/latest",
+      "ready": true
+    }
+  ]
+}

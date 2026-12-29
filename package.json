@@ -1,0 +1,41 @@
+{
+  "name": "dueflow-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DueFlow — 面向中国大学生的纯本地、只读多平台作业与 DDL 一站式聚合看板（Electron 桌面端 + Chrome/Edge 插件 + E2EE 手机 PWA）",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build:core": "npm --workspace=@dueflow/core run build",
+    "build:ui": "npm --workspace=@dueflow/ui run build",
+    "build:pwa": "npm --workspace=@dueflow/ui run build:pwa",
+    "build:ui:extension": "npm --workspace=@dueflow/ui run build:extension",
+    "build:desktop": "npm --workspace=@dueflow/desktop run build",
+    "build:extension": "npm --workspace=@dueflow/extension run build",
+    "build:sync-server": "npm --workspace=@dueflow/sync-server run build",
+    "build": "npm run build:core && npm run build:ui && npm run build:pwa && npm run build:ui:extension && npm run build:desktop && npm run build:extension && npm run build:sync-server",
+    "test": "npm --workspace=@dueflow/core run test && npm --workspace=@dueflow/desktop run test && npm --workspace=@dueflow/sync-server run test",
+    "test:smoke": "npm --workspace=@dueflow/desktop run smoke",
+    "build:patch": "node --import tsx scripts/build-patch.mjs",
+    "publish:mirrors": "node scripts/publish-mirrors.mjs",
+    "dev:ui": "npm --workspace=@dueflow/ui run dev",
+    "dev:desktop": "npm --workspace=@dueflow/desktop run dev",
+    "start:sync-server": "npm --workspace=@dueflow/sync-server run start",
+    "package:mac": "npm run build:core && npm run build:ui && npm --workspace=@dueflow/desktop run package:mac",
+    "install:mac:fast": "npm run build:core && npm run build:ui && npm --workspace=@dueflow/desktop run package:dir && (pkill -9 -f '/Applications/DueFlow.app' 2>/dev/null || true) && sleep 0.5 && rm -rf /Applications/DueFlow.app && ditto packages/desktop/release/mac-arm64/DueFlow.app /Applications/DueFlow.app",
+    "install:mac": "npm run package:mac && (pkill -9 -f '/Applications/DueFlow.app' 2>/dev/null || true) && sleep 0.5 && rm -rf /Applications/DueFlow.app && ditto packages/desktop/release/mac-arm64/DueFlow.app /Applications/DueFlow.app",
+    "package:win": "npm run build:core && npm run build:ui && npm --workspace=@dueflow/desktop run package:win",
+    "package:extension": "npm run build:core && npm run build:ui:extension && npm --workspace=@dueflow/extension run package",
+    "promo:video": "electron scripts/promo-video/render.cjs",
+    "promo:posters": "electron scripts/promo-posters/render.cjs",
+    "typecheck": "npm --workspace=@dueflow/core run typecheck && npm --workspace=@dueflow/ui run typecheck && npm --workspace=@dueflow/desktop run typecheck && npm --workspace=@dueflow/extension run typecheck && npm --workspace=@dueflow/sync-server run typecheck"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "esbuild": "^0.25.1",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}
