@@ -1,1473 +1,187 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DueFlow — 高校多平台作业与 DDL 聚合看板</title>
-  <meta name="description" content="开源免费、纯本地运行的高校作业与 DDL 聚合桌面端，汇总超星学习通、雨课堂、智慧树、课堂派、中国大学 MOOC、高校教务系统与 U校园作业。" />
-  <style>
-    :root {
-      --bg-canvas: #f6f7f9;
-      --bg-surface: #ffffff;
-      --bg-subtle: #eff1f4;
-      --bg-hover: #f8f9fb;
-      --border-hairline: rgba(15, 23, 42, 0.085);
-      --border-strong: rgba(15, 23, 42, 0.16);
-      --text-primary: #111827;
-      --text-secondary: #4b5563;
-      --text-muted: #6b7280;
-      --accent: #059669;
-      --accent-strong: #047857;
-      --accent-soft: rgba(5, 150, 105, 0.09);
-      --danger: #dc2626;
-      --amber: #b45309;
-      --ink-btn: #111827;
-      --ink-btn-text: #ffffff;
-      --window-shadow: 0 24px 64px rgba(15, 23, 42, 0.09), 0 2px 8px rgba(15, 23, 42, 0.04);
-    }
-
-    html.dark {
-      --bg-canvas: #0f1115;
-      --bg-surface: #161920;
-      --bg-subtle: #1f242e;
-      --bg-hover: #1c2029;
-      --border-hairline: rgba(255, 255, 255, 0.085);
-      --border-strong: rgba(255, 255, 255, 0.17);
-      --text-primary: #f3f4f6;
-      --text-secondary: #9ca3af;
-      --text-muted: #6b7280;
-      --accent: #34d399;
-      --accent-strong: #10b981;
-      --accent-soft: rgba(52, 211, 153, 0.12);
-      --danger: #f87171;
-      --amber: #fbbf24;
-      --ink-btn: #f3f4f6;
-      --ink-btn-text: #111827;
-      --window-shadow: 0 28px 80px rgba(0, 0, 0, 0.5);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html {
-      scroll-behavior: smooth;
-      background: var(--bg-canvas);
-      color: var(--text-primary);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    body {
-      background: var(--bg-canvas);
-      color: var(--text-primary);
-      line-height: 1.55;
-    }
-
-    a { color: inherit; text-decoration: none; }
-    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
-    .tabular { font-variant-numeric: tabular-nums; }
-
-    .container {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    /* ===== TOP NAV ===== */
-    .site-nav {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      height: 60px;
-      background: color-mix(in srgb, var(--bg-canvas) 88%, transparent);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-hairline);
-    }
-    .nav-inner {
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-    }
-    .nav-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-    .brand-mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
-      background: var(--accent-strong);
-      color: #ffffff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      font-size: 14px;
-      color: var(--text-secondary);
-    }
-    .nav-links a:hover { color: var(--text-primary); }
-    .nav-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .nav-theme {
-      width: 34px;
-      height: 34px;
-      border-radius: 7px;
-      background: var(--bg-subtle);
-      color: var(--text-secondary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .nav-theme:hover { color: var(--text-primary); }
-    .nav-dl {
-      padding: 7px 14px;
-      border-radius: 7px;
-      font-size: 13px;
-      font-weight: 600;
-      background: var(--ink-btn);
-      color: var(--ink-btn-text);
-    }
-
-    /* ===== HERO ===== */
-    .hero {
-      padding: 72px 0 56px;
-    }
-    .hero-head {
-      max-width: 720px;
-    }
-    .hero h1 {
-      font-size: clamp(34px, 5vw, 52px);
-      font-weight: 700;
-      letter-spacing: -0.035em;
-      line-height: 1.12;
-      color: var(--text-primary);
-    }
-    .hero-lead {
-      margin-top: 18px;
-      font-size: 17px;
-      line-height: 1.65;
-      color: var(--text-secondary);
-      max-width: 620px;
-    }
-    .hero-actions {
-      margin-top: 28px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 18px;
-    }
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 11px 22px;
-      border-radius: 8px;
-      background: var(--accent-strong);
-      color: #ffffff;
-      font-size: 15px;
-      font-weight: 600;
-      transition: opacity 140ms ease;
-    }
-    .btn-primary:hover { opacity: 0.92; }
-    .btn-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      padding: 8px 4px;
-    }
-    .btn-link:hover { color: var(--text-primary); }
-
-    .hero-facts {
-      margin-top: 24px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 22px;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    /* ===== LIVE INTERACTIVE DEMO WINDOW ===== */
-    .demo-wrap {
-      margin-top: 44px;
-    }
-    .demo-hint {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 10px;
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
-    .demo-reset {
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-    .demo-reset:hover { color: var(--text-primary); }
-
-    .app-frame {
-      background: var(--bg-canvas);
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: var(--window-shadow);
-    }
-    .app-topbar {
-      height: 54px;
-      background: var(--bg-surface);
-      border-bottom: 1px solid var(--border-hairline);
-      padding: 0 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .app-top-left {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      min-width: 0;
-    }
-    .mac-dots {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-shrink: 0;
-    }
-    .mac-dots i {
-      width: 11px;
-      height: 11px;
-      border-radius: 999px;
-      display: block;
-    }
-    .app-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-    .app-brand-ic {
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
-      background: var(--accent-strong);
-      color: #fff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .seg-control {
-      display: inline-flex;
-      background: var(--bg-subtle);
-      padding: 2px;
-      border-radius: 7px;
-      gap: 2px;
-    }
-    .seg-btn {
-      padding: 5px 12px;
-      border-radius: 5px;
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--text-muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      white-space: nowrap;
-    }
-    .seg-btn.active {
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      font-weight: 600;
-    }
-    .seg-cnt { color: var(--accent-strong); font-size: 11.5px; }
-
-    .app-top-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-    .app-ic-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 7px;
-      background: var(--bg-subtle);
-      color: var(--text-secondary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .app-sync-btn {
-      height: 30px;
-      padding: 0 12px;
-      border-radius: 7px;
-      background: var(--accent-strong);
-      color: #fff;
-      font-size: 12.5px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .app-main {
-      padding: 22px 24px 26px;
-      min-height: 460px;
-    }
-    .app-inner {
-      max-width: 980px;
-      margin: 0 auto;
-    }
-
-    /* Demo Focus View Controls */
-    .filter-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-hairline);
-      margin-bottom: 20px;
-    }
-    .filter-pills {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 2px;
-    }
-    .fpill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 12px;
-      color: var(--text-secondary);
-      transition: background-color 120ms ease;
-    }
-    .fpill:hover { background: var(--bg-subtle); }
-    .fpill.active {
-      background: var(--bg-subtle);
-      color: var(--text-primary);
-      font-weight: 600;
-    }
-    .pdot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
-    .fcnt { font-size: 11.5px; color: var(--text-muted); }
-
-    .filter-tools {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-left: auto;
-    }
-    .done-switch {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 12.5px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      color: var(--text-secondary);
-    }
-    .done-switch.on {
-      background: var(--bg-subtle);
-      border-color: var(--border-strong);
-      color: var(--text-primary);
-      font-weight: 500;
-    }
-    .chk-sq {
-      width: 14px;
-      height: 14px;
-      border-radius: 4px;
-      border: 1.5px solid var(--border-strong);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .done-switch.on .chk-sq {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .search-inp {
-      width: 146px;
-      height: 29px;
-      padding: 0 9px;
-      border-radius: 6px;
-      border: 1px solid var(--border-hairline);
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      font-size: 12px;
-      outline: none;
-    }
-    .search-inp:focus { border-color: var(--border-strong); }
-
-    .group { margin-bottom: 22px; }
-    .group:last-child { margin-bottom: 0; }
-    .group-head {
-      display: flex;
-      align-items: baseline;
-      gap: 7px;
-      padding: 0 4px 7px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-    .group-head.overdue { color: var(--danger); }
-    .group-head span:last-child { color: var(--text-muted); font-weight: 500; }
-
-    .sheet {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: 9px;
-      overflow: hidden;
-    }
-    .trow {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-      padding: 13px 16px;
-      border-bottom: 1px solid var(--border-hairline);
-      transition: background-color 120ms ease;
-    }
-    .trow:last-child { border-bottom: none; }
-    .trow:hover { background: var(--bg-hover); }
-    .tchk {
-      width: 18px;
-      height: 18px;
-      border-radius: 999px;
-      border: 1.5px solid var(--border-strong);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .tchk:hover { border-color: var(--accent); }
-    .tchk.done {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .tmain { flex: 1; min-width: 0; }
-    .ttitle {
-      font-size: 14.5px;
-      font-weight: 600;
-      line-height: 1.35;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .tcourse {
-      margin-top: 2px;
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .tright {
-      text-align: right;
-      flex-shrink: 0;
-    }
-    .tcd {
-      font-size: 14.5px;
-      font-weight: 700;
-      line-height: 1.3;
-      white-space: nowrap;
-    }
-    .tcd.urgent { color: var(--danger); }
-    .tcd.soon { color: var(--amber); }
-    .tcd.ok { color: var(--accent-strong); font-size: 13px; font-weight: 600; }
-    .tcd.marked { color: var(--text-muted); font-size: 13px; font-weight: 600; }
-    .tdue {
-      margin-top: 2px;
-      font-size: 11px;
-      color: var(--text-muted);
-      opacity: 0.78;
-      white-space: nowrap;
-    }
-
-    /* Demo Connectors View */
-    .crow {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 13px 16px;
-      border-bottom: 1px solid var(--border-hairline);
-    }
-    .crow:last-child { border-bottom: none; }
-    .cleft { display: flex; align-items: center; gap: 12px; }
-    .cav {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-    .cname { font-size: 14px; font-weight: 600; }
-    .cstatus {
-      display: inline-block;
-      margin-left: 7px;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 600;
-      background: var(--accent-soft);
-      color: var(--accent-strong);
-    }
-    .cmeta { margin-top: 2px; font-size: 12px; color: var(--text-muted); }
-    .cright { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .cbtn {
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 500;
-      background: var(--bg-subtle);
-      color: var(--text-primary);
-    }
-
-    /* ===== SECTIONS & RHYTHM ===== */
-    section.block {
-      padding: 80px 0;
-      border-top: 1px solid var(--border-hairline);
-    }
-    .sec-head {
-      max-width: 640px;
-      margin-bottom: 36px;
-    }
-    .sec-head h2 {
-      font-size: clamp(24px, 3vw, 32px);
-      font-weight: 700;
-      letter-spacing: -0.025em;
-      line-height: 1.2;
-    }
-    .sec-head p {
-      margin-top: 10px;
-      font-size: 15.5px;
-      color: var(--text-secondary);
-    }
-
-    /* Video Showcase */
-    .video-frame {
-      background: #0b0d11;
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: var(--window-shadow);
-    }
-    .video-frame video {
-      display: block;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #0b0d11;
-    }
-
-    /* Asymmetric Editorial Grid (Rule 9 + Rule 8 + Rule 11: no uniform equal cards, no shadows, no nested boxes) */
-    .bento {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 20px;
-    }
-    .bento-wide {
-      grid-column: span 12;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: 10px;
-      padding: 28px 30px;
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 32px;
-      align-items: center;
-    }
-    .bento-lg {
-      grid-column: span 7;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: 10px;
-      padding: 26px 28px;
-    }
-    .bento-sm {
-      grid-column: span 5;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: 10px;
-      padding: 26px 28px;
-    }
-    .bento h3 {
-      font-size: 19px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-    .bento p.desc {
-      margin-top: 8px;
-      font-size: 14.5px;
-      color: var(--text-secondary);
-      line-height: 1.65;
-    }
-    .flow-steps {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      border-left: 2px solid var(--border-hairline);
-      padding-left: 18px;
-    }
-    .flow-step strong {
-      display: block;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-    .flow-step span {
-      display: block;
-      margin-top: 2px;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .plat-list {
-      margin-top: 18px;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px 20px;
-    }
-    .plat-item {
-      display: flex;
-      align-items: baseline;
-      gap: 9px;
-      padding: 6px 0;
-      border-bottom: 1px solid var(--border-hairline);
-      font-size: 14px;
-    }
-    .plat-item small {
-      margin-left: auto;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .timing-list {
-      margin-top: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .timing-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border-hairline);
-      font-size: 14px;
-    }
-    .timing-row:last-child { border-bottom: none; padding-bottom: 0; }
-    .timing-row span { color: var(--text-secondary); }
-    .timing-row strong { font-variant-numeric: tabular-nums; font-size: 13.5px; }
-
-    /* Architecture SVG */
-    .arch-box {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: 10px;
-      padding: 24px;
-      overflow-x: auto;
-    }
-    .arch-box svg {
-      display: block;
-      width: 100%;
-      min-width: 720px;
-      height: auto;
-    }
-    .principles {
-      margin-top: 28px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 28px;
-    }
-    .principle {
-      border-top: 1.5px solid var(--text-primary);
-      padding-top: 14px;
-    }
-    .principle h3 { font-size: 15.5px; font-weight: 700; }
-    .principle p {
-      margin-top: 6px;
-      font-size: 13.5px;
-      color: var(--text-secondary);
-      line-height: 1.6;
-    }
-
-    /* Download Visual Selector (Rule 5) */
-    .dl-tabs {
-      display: inline-flex;
-      background: var(--bg-subtle);
-      padding: 3px;
-      border-radius: 8px;
-      gap: 3px;
-      margin-bottom: 20px;
-    }
-    .dl-tab {
-      padding: 8px 16px;
-      border-radius: 6px;
-      font-size: 13.5px;
-      font-weight: 500;
-      color: var(--text-secondary);
-    }
-    .dl-tab.active {
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      font-weight: 600;
-    }
-    .dl-panel {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: 10px;
-      padding: 26px 28px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-    }
-    .dl-info h3 { font-size: 19px; font-weight: 700; }
-    .dl-info p {
-      margin-top: 6px;
-      font-size: 14px;
-      color: var(--text-secondary);
-      max-width: 540px;
-    }
-    .dl-cmd {
-      margin-top: 12px;
-      display: inline-block;
-      padding: 7px 11px;
-      border-radius: 6px;
-      background: var(--bg-subtle);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
-      font-size: 12.5px;
-      color: var(--text-primary);
-    }
-
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--border-hairline);
-      padding: 32px 0 44px;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-    .foot-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    @media (max-width: 860px) {
-      .nav-links { display: none; }
-      .bento-wide { grid-template-columns: 1fr; }
-      .bento-lg, .bento-sm { grid-column: span 12; }
-      .principles { grid-template-columns: 1fr; gap: 20px; }
-      .plat-list { grid-template-columns: 1fr; }
-      .hero { padding: 48px 0 40px; }
-      section.block { padding: 56px 0; }
-      .app-main { padding: 16px; }
-    }
-  </style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DueFlow — 各平台的作业，收进一个窗口</title>
+  <meta name="description" content="纯本地运行的跨平台高校作业聚合看板，汇总学习通、雨课堂、智慧树、课堂派、中国大学 MOOC、U校园与校内教务的截止时间，防忘交。" />
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <link rel="stylesheet" href="style.css?v=2" />
 </head>
 <body>
-  <header class="site-nav">
-    <div class="container nav-inner">
-      <a href="#" class="nav-brand">
-        <span class="brand-mark">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-        </span>
+  <header class="nav" id="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top" aria-label="DueFlow">
+        <img class="brand-mark" src="assets/icon.png" alt="" width="24" height="24" />
         <span>DueFlow</span>
       </a>
-      <nav class="nav-links">
-        <a href="#demo">在线体验</a>
-        <a href="#video">演示视频</a>
-        <a href="#features">特性</a>
-        <a href="#privacy">本地隐私</a>
-        <a href="https://github.com/Ytha2005/DueFlow" target="_blank" rel="noopener">GitHub</a>
+      <nav class="nav-links" aria-label="导航">
+        <a href="#demo">体验</a>
+        <a href="#download">下载</a>
       </nav>
       <div class="nav-right">
-        <button type="button" class="nav-theme" id="site-theme-btn" aria-label="切换深浅色" title="切换深浅色">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <a class="nav-icon-btn" href="https://github.com/Ytha2005/DueFlow" target="_blank" rel="noopener" aria-label="GitHub 仓库" title="GitHub 仓库">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.13-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+          </svg>
+        </a>
+        <button class="theme-icon-btn" id="siteThemeBtn" type="button" aria-label="切换深色模式" title="切换浅色 / 深色模式">
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8" />
+            <path d="M12 2.5V5M12 19V21.5M4.9 4.9L6.7 6.7M17.3 17.3L19.1 19.1M2.5 12H5M19 12H21.5M4.9 19.1L6.7 17.3M17.3 6.7L19.1 4.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
         </button>
-        <a href="#download" class="nav-dl">下载应用</a>
+        <a class="nav-cta" href="#download">免费下载</a>
       </div>
     </div>
   </header>
 
-  <main>
-    <!-- HERO + INTERACTIVE LIVE DEMO -->
+  <main id="top">
+    <!-- Screen 1: Concise Hero + Live Interactive DueFlow Window -->
     <section class="hero" id="demo">
       <div class="container">
-        <div class="hero-head">
-          <h1>把多个平台的作业，收进一个窗口</h1>
-          <p class="hero-lead">
-            把分散在学习通、雨课堂、智慧树、课堂派、中国大学 MOOC、校内教务和 U校园等平台的作业按截止时间排好，防忘交。点一下直达官方页提交，交完自动消失。
-          </p>
+        <div class="hero-copy">
+          <h1 class="hero-title">
+            各平台的作业，<br />
+            <span class="accent-text">收进一个窗口。</span>
+          </h1>
+          <p class="hero-sub">学习通、雨课堂、智慧树、课堂派、MOOC、<span class="nowrap">U校园</span>与校内教务，<br class="desktop-br" />打开就能看全，交完自动消失。</p>
           <div class="hero-actions">
-            <a href="#download" class="btn-primary">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-              <span>下载桌面端</span>
+            <a class="btn btn-primary" href="#download" id="heroDlBtn">免费下载</a>
+            <a class="btn btn-link" href="https://github.com/Ytha2005/DueFlow" target="_blank" rel="noopener">
+              GitHub 开源
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M5 11L11 5M11 5H6.5M11 5V9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
             </a>
-            <a href="#video" class="btn-link">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-              <span>观看 26 秒演示视频</span>
-            </a>
-          </div>
-          <div class="hero-facts">
-            <span>开源免费（MIT）</span>
-            <span>·</span>
-            <span>100% 本地运行，无中转服务器</span>
-            <span>·</span>
-            <span>不存密码，免重装在线热更新</span>
           </div>
         </div>
 
-        <!-- LIVE INTERACTIVE DEMO APP -->
-        <div class="demo-wrap">
-          <div class="demo-hint">
-            <span>以下为真实交互预览：可按平台筛选、勾选作业看它立刻消失，或切换到「账号连接」查看多平台接入</span>
-            <button type="button" class="demo-reset" id="demo-reset-btn">重置示例状态</button>
-          </div>
-
-          <div class="app-frame">
-            <div class="app-topbar">
-              <div class="app-top-left">
-                <div class="mac-dots" aria-hidden="true">
-                  <i style="background:#ff5f57"></i>
-                  <i style="background:#febc2e"></i>
-                  <i style="background:#28c840"></i>
+        <div class="stage-wrap">
+          <div class="app-window" id="demoWindow" aria-label="DueFlow 界面预览">
+            <div class="win-bar">
+              <div class="win-left">
+                <div class="win-dots" aria-hidden="true">
+                  <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
                 </div>
-                <div class="app-brand">
-                  <span class="app-brand-ic">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-                  </span>
-                  <span>DueFlow</span>
-                </div>
-                <div class="seg-control" role="tablist">
-                  <button type="button" class="seg-btn active" id="demo-tab-focus">作业 <span class="seg-cnt tabular" id="demo-pending-cnt">9</span></button>
-                  <button type="button" class="seg-btn" id="demo-tab-conn">账号连接</button>
+                <div class="win-seg" role="tablist" aria-label="视图切换">
+                  <button type="button" class="win-seg-btn is-active" role="tab" aria-selected="true" data-tab="tasks">作业</button>
+                  <button type="button" class="win-seg-btn" role="tab" aria-selected="false" data-tab="accounts">账号</button>
                 </div>
               </div>
-              <div class="app-top-right">
-                <button type="button" class="app-ic-btn" id="demo-theme-btn" title="切换深浅色">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-                </button>
-                <button type="button" class="app-sync-btn" id="demo-sync-btn">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
-                  <span id="demo-sync-txt">同步</span>
+              <div class="win-right">
+                <button type="button" class="win-text-btn" id="demoResetBtn" hidden>恢复列表</button>
+                <span class="win-sync-meta" id="demoSyncMeta">刚刚同步</span>
+                <button type="button" class="win-sync-btn" id="demoSyncBtn">
+                  <svg class="sync-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M3 3v5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M16 16h5v5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <span>同步</span>
                 </button>
               </div>
             </div>
 
-            <div class="app-main">
-              <div class="app-inner" id="demo-focus-panel">
-                <div class="filter-row">
-                  <div class="filter-pills" id="demo-pills"></div>
-                  <div class="filter-tools">
-                    <button type="button" class="done-switch" id="demo-show-done">
-                      <span class="chk-sq" id="demo-done-sq"></span>
-                      <span>显示已完成</span>
-                      <span class="fcnt tabular" id="demo-done-cnt">2</span>
-                    </button>
-                    <input type="text" class="search-inp" id="demo-search" placeholder="搜索作业或课程" />
-                  </div>
+            <!-- Tasks View -->
+            <div class="win-body" id="paneTasks">
+              <div class="toolbar">
+                <div class="plat-filters" id="platFilters" role="group" aria-label="按平台筛选"></div>
+                <div class="toolbar-right">
+                  <button type="button" class="toggle-done" id="toggleDoneBtn" role="switch" aria-checked="false">
+                    <span class="toggle-box" aria-hidden="true"></span>
+                    <span>显示已完成</span>
+                  </button>
+                  <label class="search-box">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <circle cx="11" cy="11" r="7.5" stroke="currentColor" stroke-width="2" />
+                      <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                    <input type="search" id="demoSearch" placeholder="搜索课程或作业" autocomplete="off" />
+                  </label>
                 </div>
-                <div id="demo-task-root"></div>
               </div>
 
-              <div class="app-inner" id="demo-conn-panel" style="display:none">
-                <div class="group-head" style="padding-bottom:10px">教学平台账号</div>
-                <div class="sheet" id="demo-conn-root"></div>
-              </div>
+              <div class="task-scroll" id="taskList"></div>
             </div>
+
+            <!-- Accounts View -->
+            <div class="win-body" id="paneAccounts" hidden>
+              <div class="acct-list" id="acctList"></div>
+              <div class="acct-foot">支持更多高校教务系统可在应用内直接反馈</div>
+            </div>
+
+            <!-- Quiet in-window toast -->
+            <div class="win-toast" id="winToast" aria-live="polite"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 26s PROMO VIDEO -->
-    <section class="block" id="video">
+    <!-- Screen 2: Minimal Download Block -->
+    <section class="download-sec" id="download">
       <div class="container">
-        <div class="sec-head">
-          <h2>26 秒看清工作方式</h2>
-          <p>把多个学习平台散落的作业收进同一张倒计时清单，勾选即消除，本地安全运行。</p>
-        </div>
-        <div class="video-frame">
-          <video controls playsinline preload="metadata" poster="./assets/promo-poster.png">
-            <source src="./assets/dueflow-promo.mp4" type="video/mp4" />
-            您的浏览器暂不支持内嵌 MP4 播放，可直接下载 dueflow-promo.mp4 观看。
-          </video>
-        </div>
-      </div>
-    </section>
+        <div class="dl-card">
+          <img class="dl-icon" src="assets/icon.png" alt="" width="56" height="56" />
+          <h2 class="dl-title">下载 DueFlow</h2>
+          <p class="dl-meta" id="dlMeta">v0.1.0 · 纯本地运行 · 不存密码 · 支持热更新</p>
 
-    <!-- ASYMMETRIC FEATURE BENTO -->
-    <section class="block" id="features">
-      <div class="container">
-        <div class="sec-head">
-          <h2>只保留防漏交真正用得上的东西</h2>
-          <p>不塞花哨图表和无关模块，打开软件只需要看清哪份作业最急、点开直接去交。</p>
-        </div>
-
-        <div class="bento">
-          <!-- Wide Primary Highlight -->
-          <div class="bento-wide">
-            <div>
-              <h3>内置已登录窗口直达交作业，关窗即刷新</h3>
-              <p class="desc">
-                普通网页链接跳转到外部浏览器时，往往要重新扫码，还容易把客户端原本的登录态挤掉线。DueFlow 直接复用本机隔离分区里的 Cookie 在应用内打开对应作业页面，提交完关闭窗口，会自动静默刷新该平台，已交的作业直接从列表消失。
-              </p>
-            </div>
-            <div class="flow-steps">
-              <div class="flow-step">
-                <strong>1. 点击作业右侧箭头</strong>
-                <span>复用对应平台的本地登录态，免二次扫码登录</span>
-              </div>
-              <div class="flow-step">
-                <strong>2. 在官方原页面完成提交</strong>
-                <span>全程走学校或平台官方网页，不代提交、不改写数据</span>
-              </div>
-              <div class="flow-step">
-                <strong>3. 关闭窗口自动同步</strong>
-                <span>后台静默重拉该平台状态，确认已提交后自动移出待办</span>
-              </div>
-            </div>
+          <div class="dl-actions">
+            <a class="btn btn-primary btn-dl dl-os-btn" id="dlMacBtn" data-file-key="macArm64" href="#download">
+              <span class="dl-btn-main">下载 macOS 版</span>
+              <span class="dl-btn-sub" id="dlMacSub">Apple Silicon · .dmg · 约 102 MB</span>
+            </a>
+            <a class="btn btn-outline btn-dl dl-os-btn" id="dlWinBtn" data-file-key="winSetup" href="#download">
+              <span class="dl-btn-main">下载 Windows 版</span>
+              <span class="dl-btn-sub" id="dlWinSub">Windows 10/11 x64 · .exe · 约 87 MB</span>
+            </a>
           </div>
 
-          <!-- Left Wider Block: Multi-Platform Support -->
-          <div class="bento-lg">
-            <h3>合并多个主流学习平台</h3>
-            <p class="desc">同一套独立适配器架构，单个平台限频或会话过期不会影响其余平台正常同步。</p>
-            <div class="plat-list">
-              <div class="plat-item"><span class="pdot" style="background:#2563EB"></span><span>超星学习通</span><small>扫码 / 网页</small></div>
-              <div class="plat-item"><span class="pdot" style="background:#7C3AED"></span><span>雨课堂</span><small>标准 / 长江 / 荷塘 / 黄河</small></div>
-              <div class="plat-item"><span class="pdot" style="background:#EA580C"></span><span>智慧树</span><small>共享课 / 翻转课</small></div>
-              <div class="plat-item"><span class="pdot" style="background:#0891B2"></span><span>课堂派</span><small>作业 / 实验</small></div>
-              <div class="plat-item"><span class="pdot" style="background:#059669"></span><span>中国大学 MOOC</span><small>慕课 / SPOC</small></div>
-              <div class="plat-item"><span class="pdot" style="background:#4F46E5"></span><span>高校教务系统</span><small>西安交大思源学堂等</small></div>
-              <div class="plat-item"><span class="pdot" style="background:#DB2777"></span><span>U校园 5.0</span><small>大学英语作业与测验</small></div>
-              <div class="plat-item"><span class="pdot" style="background:#9ca3af"></span><span>更多学校持续接入</span><small>应用内一键反馈</small></div>
-            </div>
+          <div class="channel-row" role="group" aria-label="下载线路">
+            <button class="ch-btn is-active" type="button" data-ch="cn">高速直连（OSS）</button>
+            <button class="ch-btn" type="button" data-ch="github">GitHub Releases</button>
           </div>
 
-          <!-- Right Compact Block: Background Sync Rhythm -->
-          <div class="bento-sm">
-            <h3>常驻在后台，安静保持最新</h3>
-            <p class="desc">不用每次打开都手动点刷新，也避免智慧树等平台登录态中途掉线。</p>
-            <div class="timing-list">
-              <div class="timing-row"><span>启动应用</span><strong class="tabular">立即并行同步</strong></div>
-              <div class="timing-row"><span>后台定时刷新</span><strong class="tabular">每 30 分钟</strong></div>
-              <div class="timing-row"><span>会话保活续期</span><strong class="tabular">每 25 分钟</strong></div>
-              <div class="timing-row"><span>切回窗口 / 休眠唤醒</span><strong class="tabular">间隔 &gt;10 分钟自动补刷</strong></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+          <p class="dl-notice" id="dlNotice" aria-live="polite"></p>
 
-    <!-- LOCAL ARCHITECTURE -->
-    <section class="block" id="privacy">
-      <div class="container">
-        <div class="sec-head">
-          <h2>数据留在你自己的电脑里</h2>
-          <p>所有账号会话与作业缓存均存在本机系统目录中，不经过任何开发者或第三方服务器。</p>
-        </div>
-
-        <div class="arch-box">
-          <svg viewBox="0 0 980 230" fill="none">
-            <!-- Left 7 dots column -->
-            <g>
-              <rect x="8" y="10" width="208" height="26" rx="5" fill="var(--bg-subtle)"/>
-              <circle cx="24" cy="23" r="4" fill="#2563EB"/><text x="36" y="27" fill="var(--text-primary)" font-size="12" font-weight="600">超星学习通</text>
-
-              <rect x="8" y="42" width="208" height="26" rx="5" fill="var(--bg-subtle)"/>
-              <circle cx="24" cy="55" r="4" fill="#7C3AED"/><text x="36" y="59" fill="var(--text-primary)" font-size="12" font-weight="600">雨课堂（四域名）</text>
-
-              <rect x="8" y="74" width="208" height="26" rx="5" fill="var(--bg-subtle)"/>
-              <circle cx="24" cy="87" r="4" fill="#EA580C"/><text x="36" y="91" fill="var(--text-primary)" font-size="12" font-weight="600">智慧树</text>
-
-              <rect x="8" y="106" width="208" height="26" rx="5" fill="var(--bg-subtle)"/>
-              <circle cx="24" cy="119" r="4" fill="#0891B2"/><text x="36" y="123" fill="var(--text-primary)" font-size="12" font-weight="600">课堂派</text>
-
-              <rect x="8" y="138" width="208" height="26" rx="5" fill="var(--bg-subtle)"/>
-              <circle cx="24" cy="151" r="4" fill="#059669"/><text x="36" y="155" fill="var(--text-primary)" font-size="12" font-weight="600">中国大学 MOOC</text>
-
-              <rect x="8" y="170" width="208" height="26" rx="5" fill="var(--bg-subtle)"/>
-              <circle cx="24" cy="183" r="4" fill="#4F46E5"/><text x="36" y="187" fill="var(--text-primary)" font-size="12" font-weight="600">高校教务系统</text>
-
-              <rect x="8" y="202" width="208" height="26" rx="5" fill="var(--bg-subtle)"/>
-              <circle cx="24" cy="215" r="4" fill="#DB2777"/><text x="36" y="219" fill="var(--text-primary)" font-size="12" font-weight="600">U校园 5.0</text>
-            </g>
-
-            <!-- Connectors -->
-            <g stroke="var(--border-strong)" stroke-width="1.4" stroke-dasharray="4 4">
-              <path d="M216 23 C 290 23, 290 119, 360 119"/>
-              <path d="M216 55 C 285 55, 290 119, 360 119"/>
-              <path d="M216 87 C 280 87, 290 119, 360 119"/>
-              <path d="M216 119 L 360 119"/>
-              <path d="M216 151 C 280 151, 290 119, 360 119"/>
-              <path d="M216 183 C 285 183, 290 119, 360 119"/>
-              <path d="M216 215 C 290 215, 290 119, 360 119"/>
-            </g>
-
-            <!-- Local Session Box -->
-            <rect x="360" y="54" width="256" height="130" rx="10" fill="var(--bg-canvas)" stroke="var(--accent-strong)" stroke-width="1.6"/>
-            <text x="380" y="84" fill="var(--accent-strong)" font-size="11.5" font-weight="700">本机隔离 Session 分区</text>
-            <text x="380" y="110" fill="var(--text-primary)" font-size="15.5" font-weight="700">官方网页直连拉取</text>
-            <text x="380" y="135" fill="var(--text-secondary)" font-size="12.5">不存明文密码 · 无中间服务器</text>
-            <text x="380" y="160" fill="var(--text-muted)" font-size="11.5" font-family="ui-monospace, monospace">persist:platform-&lt;id&gt;</text>
-
-            <!-- Out arrow -->
-            <path d="M616 119 L 708 119" stroke="var(--accent)" stroke-width="2"/>
-            <polygon points="708,114 718,119 708,124" fill="var(--accent)"/>
-
-            <!-- Local Board Box -->
-            <rect x="722" y="54" width="248" height="130" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.2"/>
-            <text x="742" y="86" fill="var(--text-primary)" font-size="15.5" font-weight="700">DueFlow 本地看板</text>
-            <text x="742" y="114" fill="var(--text-secondary)" font-size="12.5">· 只读聚合截止时间与完成态</text>
-            <text x="742" y="138" fill="var(--text-secondary)" font-size="12.5">· 原子落盘 JSON，本地秒开</text>
-            <text x="742" y="162" fill="var(--text-secondary)" font-size="12.5">· 随时一键清除单平台 Cookie</text>
-          </svg>
-        </div>
-
-        <div class="principles">
-          <div class="principle">
-            <h3>独立官方登录窗</h3>
-            <p>支持扫码登录和网页登录，凭据直接由各平台官网下发到 Electron 独立分区，DueFlow 从不接触你的密码。</p>
-          </div>
-          <div class="principle">
-            <h3>免重装增量热更新</h3>
-            <p>遇到平台接口变动或功能优化时，应用内直接下载百 KB 级补丁并校验 SHA-256，重启秒升级，异常自动回滚。</p>
-          </div>
-          <div class="principle">
-            <h3>代码完全开源</h3>
-            <p>基于 MIT 协议开源，每一个平台适配器的请求路径与数据处理都可直接审计，也欢迎提交自己学校的教务适配器。</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- DOWNLOADS (Smart OSS / GitHub Route Probe, No Netdisk) -->
-    <section class="block" id="download">
-      <div class="container">
-        <div class="sec-head">
-          <h2>获取 DueFlow <span id="dl-ver" class="tabular" style="font-size:0.65em;font-weight:600;color:var(--text-muted);margin-left:6px">v0.1.0</span></h2>
-          <p>自动优选最快下载线路，安装一次后支持应用内免重装热更新。</p>
-        </div>
-
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px">
-          <div class="dl-tabs" style="margin-bottom:0" role="tablist" id="dl-os-tabs">
-            <button type="button" class="dl-tab active" data-os="macArm64">macOS（Apple Silicon）</button>
-            <button type="button" class="dl-tab" data-os="winSetup">Windows（64 位安装版）</button>
-          </div>
-
-          <div class="dl-tabs" style="margin-bottom:0" role="tablist" id="dl-ch-tabs">
-            <button type="button" class="dl-tab active" data-ch="cn">高速直连（OSS）</button>
-            <button type="button" class="dl-tab" data-ch="github">GitHub Releases</button>
-          </div>
-        </div>
-
-        <div class="dl-panel" id="dl-panel"></div>
-
-        <div id="mac-gatekeeper-tip" style="margin-top:14px;padding:12px 16px;border-radius:8px;border:1px solid var(--border-hairline);background:var(--bg-surface);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--text-secondary)">
-          <span>macOS 首次打开若提示「已损坏」或「无法验证开发者」（个人开源未购买苹果证书），拖入「应用程序」后在终端运行一次即可：</span>
-          <button type="button" id="copy-mac-fix" class="dl-cmd" style="margin-top:0;cursor:pointer;border:1px solid var(--border-hairline)" title="点击复制">xattr -cr /Applications/DueFlow.app</button>
+          <details class="dl-tip">
+            <summary>首次打开提示“已损坏”或拦截？</summary>
+            <ul class="dl-tip-list">
+              <li><strong>Windows</strong>：若弹出 SmartScreen 提示，点「更多信息 → 仍要运行」。</li>
+              <li>
+                <strong>macOS</strong>：未购 Apple 公证证书，拖入「应用程序」后在终端运行一次即可：
+                <div class="dl-cmd">
+                  <code>xattr -cr /Applications/DueFlow.app</code>
+                  <button type="button" id="copyMacFixBtn" data-cmd="xattr -cr /Applications/DueFlow.app">复制</button>
+                </div>
+              </li>
+            </ul>
+          </details>
         </div>
       </div>
     </section>
   </main>
 
-  <footer>
-    <div class="container foot-inner">
-      <span>DueFlow · 开源免费、纯本地运行的高校作业 DDL 聚合工具</span>
-      <span><a href="https://github.com/Ytha2005/DueFlow" target="_blank" rel="noopener" style="text-decoration:underline;text-underline-offset:3px">GitHub 开源仓库</a> · MIT License</span>
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>DueFlow</strong>
+        <span id="footerVer">v0.1.0 · macOS &amp; Windows</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/Ytha2005/DueFlow" target="_blank" rel="noopener">GitHub</a>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <a href="https://github.com/Ytha2005/DueFlow/releases" target="_blank" rel="noopener">Releases</a>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span>MIT License</span>
+      </div>
     </div>
   </footer>
 
-  <script>
-    // ===== THEME TOGGLE =====
-    const toggleTheme = () => {
-      document.documentElement.classList.toggle('dark');
-    };
-    document.getElementById('site-theme-btn').addEventListener('click', toggleTheme);
-    document.getElementById('demo-theme-btn').addEventListener('click', toggleTheme);
-
-    // ===== INTERACTIVE DEMO APP (Anchored to DueFlow Demo Dataset) =====
-    const PLATFORMS = [
-      { id: 'chaoxing', name: '超星学习通', short: '学习通', color: '#2563EB', bg: 'rgba(37,99,235,0.12)', acc: '林同学', courses: 6, tasks: 27 },
-      { id: 'yuketang', name: '雨课堂', short: '雨课堂', color: '#7C3AED', bg: 'rgba(124,58,237,0.12)', acc: '长江雨课堂', courses: 2, tasks: 8, extra: '标准 / 长江 / 荷塘 / 黄河' },
-      { id: 'zhihuishu', name: '智慧树', short: '智慧树', color: '#EA580C', bg: 'rgba(234,88,12,0.12)', acc: '孙同学', courses: 2, tasks: 22 },
-      { id: 'ketangpai', name: '课堂派', short: '课堂派', color: '#0891B2', bg: 'rgba(8,145,178,0.12)', acc: '陈同学', courses: 2, tasks: 3 },
-      { id: 'icourse163', name: '中国大学 MOOC', short: '大学MOOC', color: '#059669', bg: 'rgba(5,150,105,0.12)', acc: '慕课账号', courses: 4, tasks: 12 },
-      { id: 'campus', name: '教务系统', short: '教务系统', color: '#4F46E5', bg: 'rgba(79,70,229,0.12)', acc: '西安交通大学', courses: 5, tasks: 14, extra: 'lms.xjtu.edu.cn' },
-      { id: 'unipus', name: 'U校园（Unipus）', short: 'U校园', color: '#DB2777', bg: 'rgba(219,39,119,0.12)', acc: 'U校园 5.0', courses: 2, tasks: 6 },
-    ];
-    const PMAP = Object.fromEntries(PLATFORMS.map(p => [p.id, p]));
-
-    const INITIAL_TASKS = [
-      { id: 't0', plat: 'yuketang', bucket: 'overdue', title: '第 5 章预习作业（可补交）', course: '概率论与数理统计', cd: '已逾期 4h15m', due: '12月28日 周一 05:45', tone: 'urgent', remoteCompleted: false, completed: false },
-      { id: 't1', plat: 'ketangpai', bucket: 'today', title: '第 3 次实验作业：单周期 RISC-V CPU 仿真报告', course: '计算机组成原理', cd: '剩余 3h12m', due: '12月28日 周一 13:12', tone: 'urgent', remoteCompleted: false, completed: false },
-      { id: 't2', plat: 'chaoxing', bucket: 'today', title: '第 7 次作业：Dijkstra 与 Kruskal 手算推导', course: '数据结构与算法', cd: '剩余 5h25m', due: '12月28日 周一 15:25', tone: 'urgent', remoteCompleted: false, completed: false },
-      { id: 't3', plat: 'yuketang', bucket: 'today', title: '第 5 章课后作业：大数定律与中心极限定理', course: '概率论与数理统计', cd: '剩余 14h30m', due: '12月28日 周一 23:59', tone: 'soon', remoteCompleted: false, completed: false },
-      { id: 't4', plat: 'campus', bucket: 'week', title: 'ch12-Mass-Storage Structure', course: '操作系统原理I', cd: '剩余 2天8h', due: '12月30日 周三 18:00', tone: 'normal', remoteCompleted: false, completed: false },
-      { id: 't5', plat: 'chaoxing', bucket: 'week', title: '第 8 次作业：校园导航最短路径代码提交', course: '数据结构与算法', cd: '剩余 2天10h', due: '12月30日 周三 20:00', tone: 'normal', remoteCompleted: false, completed: false },
-      { id: 't6', plat: 'zhihuishu', bucket: 'week', title: 'Unit 6 英文短文写作作业', course: '大学英语（四）', cd: '剩余 2天12h', due: '12月30日 周三 22:00', tone: 'normal', remoteCompleted: false, completed: false },
-      { id: 't7', plat: 'icourse163', bucket: 'week', title: '第 4 单元作业：分页机制与页面置换算法分析', course: '操作系统原理', cd: '剩余 3天13h', due: '12月31日 周四 23:30', tone: 'normal', remoteCompleted: false, completed: false },
-      { id: 't8', plat: 'ketangpai', bucket: 'week', title: '第 6 次书面作业：Cache 映射方式与命中率计算', course: '计算机组成原理', cd: '剩余 4天13h', due: '1月1日 周五 23:59', tone: 'normal', remoteCompleted: false, completed: false },
-      { id: 'd1', plat: 'chaoxing', bucket: 'done', title: '第 6 次作业：二叉树遍历与哈夫曼编码', course: '数据结构与算法', cd: '已提交', due: '12月27日 周日 22:00', tone: 'ok', remoteCompleted: true, completed: true },
-      { id: 'd2', plat: 'unipus', bucket: 'done', title: '课堂小测 2026/12/23', course: '大英读写B(1)', cd: '已提交', due: '12月27日 周日 18:56', tone: 'ok', remoteCompleted: true, completed: true },
-    ];
-
-    let state = {
-      tab: 'focus',
-      platform: 'all',
-      showDone: false,
-      query: '',
-      tasks: INITIAL_TASKS.map(t => ({ ...t })),
-    };
-
-    const checkSvg = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>`;
-
-    function renderDemo() {
-      const pending = state.tasks.filter(t => !t.remoteCompleted && !t.completed);
-      const completed = state.tasks.filter(t => t.remoteCompleted || t.completed);
-      document.getElementById('demo-pending-cnt').textContent = String(pending.length);
-      document.getElementById('demo-done-cnt').textContent = String(completed.length);
-
-      document.getElementById('demo-tab-focus').className = 'seg-btn' + (state.tab === 'focus' ? ' active' : '');
-      document.getElementById('demo-tab-conn').className = 'seg-btn' + (state.tab === 'conn' ? ' active' : '');
-      document.getElementById('demo-focus-panel').style.display = state.tab === 'focus' ? 'block' : 'none';
-      document.getElementById('demo-conn-panel').style.display = state.tab === 'conn' ? 'block' : 'none';
-
-      const doneBtn = document.getElementById('demo-show-done');
-      doneBtn.className = 'done-switch' + (state.showDone ? ' on' : '');
-      document.getElementById('demo-done-sq').innerHTML = state.showDone ? checkSvg : '';
-
-      // Filter pills
-      const pool = state.showDone ? [...pending, ...completed] : pending;
-      const pillsRoot = document.getElementById('demo-pills');
-      pillsRoot.innerHTML = '';
-      const addPill = (id, label, color, cnt) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'fpill' + (state.platform === id ? ' active' : '');
-        b.innerHTML = `${color ? `<span class="pdot" style="background:${color}"></span>` : ''}<span>${label}</span>${cnt > 0 ? `<span class="fcnt tabular">${cnt}</span>` : ''}`;
-        b.addEventListener('click', () => {
-          state.platform = (state.platform === id && id !== 'all') ? 'all' : id;
-          renderDemo();
-        });
-        pillsRoot.appendChild(b);
-      };
-      addPill('all', '全部', null, pool.length);
-      for (const p of PLATFORMS) {
-        const cnt = pool.filter(x => x.plat === p.id).length;
-        if (cnt === 0 && state.platform !== p.id) continue;
-        addPill(p.id, p.short, p.color, cnt);
-      }
-
-      // Filter tasks
-      const q = state.query.trim().toLowerCase();
-      const match = (t) => {
-        if (state.platform !== 'all' && t.plat !== state.platform) return false;
-        if (q && !`${t.title} ${t.course} ${PMAP[t.plat].name}`.toLowerCase().includes(q)) return false;
-        return true;
-      };
-      const fPending = pending.filter(match);
-      const fCompleted = state.showDone ? completed.filter(match) : [];
-
-      const root = document.getElementById('demo-task-root');
-      root.innerHTML = '';
-      if (fPending.length === 0 && fCompleted.length === 0) {
-        root.innerHTML = `<div style="padding:44px 0;text-align:center;font-size:13.5px;color:var(--text-muted)">目前没有匹配的作业</div>`;
-      } else {
-        const buckets = [
-          { key: 'overdue', label: '已逾期', overdue: true },
-          { key: 'today', label: '今天截止' },
-          { key: 'week', label: '本周' },
-        ];
-        for (const b of buckets) {
-          const items = fPending.filter(t => t.bucket === b.key);
-          if (items.length === 0) continue;
-          const sec = document.createElement('div');
-          sec.className = 'group';
-          sec.innerHTML = `<div class="group-head ${b.overdue ? 'overdue' : ''}"><span>${b.label}</span><span class="tabular">${items.length}</span></div>`;
-          const sheet = document.createElement('div');
-          sheet.className = 'sheet';
-          for (const tk of items) {
-            const p = PMAP[tk.plat];
-            const row = document.createElement('div');
-            row.className = 'trow';
-            row.innerHTML = `
-              <button type="button" class="tchk" aria-label="标记已完成" title="标记已完成"></button>
-              <span class="pdot" title="${p.name}" style="background:${p.color}"></span>
-              <div class="tmain">
-                <div class="ttitle">${tk.title}</div>
-                <div class="tcourse">${tk.course}</div>
-              </div>
-              <div class="tright">
-                <div class="tcd tabular ${tk.tone === 'urgent' ? 'urgent' : tk.tone === 'soon' ? 'soon' : ''}">${tk.cd}</div>
-                <div class="tdue tabular">${tk.due}</div>
-              </div>
-            `;
-            row.querySelector('.tchk').addEventListener('click', () => {
-              tk.completed = true;
-              renderDemo();
-            });
-            sheet.appendChild(row);
-          }
-          sec.appendChild(sheet);
-          root.appendChild(sec);
-        }
-
-        if (fCompleted.length > 0) {
-          const sec = document.createElement('div');
-          sec.className = 'group';
-          sec.innerHTML = `<div class="group-head" style="color:var(--text-muted)"><span>已完成</span><span class="tabular">${fCompleted.length}</span></div>`;
-          const sheet = document.createElement('div');
-          sheet.className = 'sheet';
-          for (const tk of fCompleted) {
-            const p = PMAP[tk.plat];
-            const localOnly = !tk.remoteCompleted;
-            const row = document.createElement('div');
-            row.className = 'trow';
-            row.innerHTML = `
-              <button type="button" class="tchk done" ${localOnly ? 'title="点击恢复到待办"' : 'disabled title="官网已提交"'} style="${localOnly ? '' : 'opacity:0.8;cursor:default'}">${checkSvg}</button>
-              <span class="pdot" title="${p.name}" style="background:${p.color};opacity:0.55"></span>
-              <div class="tmain" style="opacity:0.75">
-                <div class="ttitle" style="font-weight:500">${tk.title}</div>
-                <div class="tcourse">${tk.course}</div>
-              </div>
-              <div class="tright">
-                <div class="tcd ${localOnly ? 'marked' : 'ok'}">${localOnly ? '已标记' : '已提交'}</div>
-                <div class="tdue tabular">${tk.due}</div>
-              </div>
-            `;
-            if (localOnly) {
-              row.querySelector('.tchk').addEventListener('click', () => {
-                tk.completed = false;
-                renderDemo();
-              });
-            }
-            sheet.appendChild(row);
-          }
-          sec.appendChild(sheet);
-          root.appendChild(sec);
-        }
-      }
-
-      // Connectors tab
-      const connRoot = document.getElementById('demo-conn-root');
-      connRoot.innerHTML = PLATFORMS.map(p => `
-        <div class="crow">
-          <div class="cleft">
-            <span class="cav" style="background:${p.bg};color:${p.color}">${p.short.slice(0,2)}</span>
-            <div>
-              <div><span class="cname">${p.name}</span><span class="cstatus">已连接</span></div>
-              <div class="cmeta tabular">${p.acc} · ${p.courses} 门课 · ${p.tasks} 项${p.extra ? ` · ${p.extra}` : ''}</div>
-            </div>
-          </div>
-          <div class="cright">
-            <span class="cbtn">扫码登录</span>
-            <span class="cbtn">网页登录</span>
-            <span class="cbtn">同步</span>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    document.getElementById('demo-tab-focus').addEventListener('click', () => { state.tab = 'focus'; renderDemo(); });
-    document.getElementById('demo-tab-conn').addEventListener('click', () => { state.tab = 'conn'; renderDemo(); });
-    document.getElementById('demo-show-done').addEventListener('click', () => { state.showDone = !state.showDone; renderDemo(); });
-    document.getElementById('demo-search').addEventListener('input', (e) => { state.query = e.target.value; renderDemo(); });
-    document.getElementById('demo-reset-btn').addEventListener('click', () => {
-      state = { tab: 'focus', platform: 'all', showDone: false, query: '', tasks: INITIAL_TASKS.map(t => ({ ...t })) };
-      document.getElementById('demo-search').value = '';
-      renderDemo();
-    });
-    document.getElementById('demo-sync-btn').addEventListener('click', () => {
-      const txt = document.getElementById('demo-sync-txt');
-      txt.textContent = '已同步';
-      setTimeout(() => { txt.textContent = '同步'; }, 1200);
-    });
-    renderDemo();
-
-    // ===== SMART MULTI-CHANNEL DOWNLOADS (OSS + GitHub Releases, No Netdisk) =====
-    const FALLBACK_DL = {
-      version: '0.1.0',
-      githubRepo: 'Ytha2005/DueFlow',
-      files: {
-        macArm64: {
-          label: 'macOS（Apple Silicon）',
-          arch: 'M1 / M2 / M3 / M4 · .dmg',
-          file: 'DueFlow-0.1.0-mac-arm64.dmg',
-          size: '约 102 MB',
-        },
-        winSetup: {
-          label: 'Windows（64 位安装版）',
-          arch: 'Windows 10/11 x64 · .exe',
-          file: 'DueFlow-0.1.0-win-x64-setup.exe',
-          size: '约 80 MB',
-        },
-      },
-      channels: [
-        {
-          id: 'cn',
-          name: '高速直连（OSS）',
-          ready: true,
-          mirrors: [
-            {
-              id: 'r2',
-              name: 'Cloudflare R2',
-              free: true,
-              probeUrl: 'https://pub-88819212f7fb4a5bb33f4fecda33450a.r2.dev/ping.txt',
-              baseUrl: 'https://pub-88819212f7fb4a5bb33f4fecda33450a.r2.dev/v0.1.0',
-              ready: true,
-            },
-          ],
-        },
-        {
-          id: 'github',
-          name: 'GitHub Releases',
-          baseUrl: 'https://github.com/Ytha2005/DueFlow/releases/download/v0.1.0',
-          releasePage: 'https://github.com/Ytha2005/DueFlow/releases/latest',
-          ready: true,
-        },
-      ],
-    };
-
-    let dlConfig = FALLBACK_DL;
-    let activeOs = /Win/i.test(navigator.platform || navigator.userAgent) ? 'winSetup' : 'macArm64';
-    let activeCh = 'cn';
-    let activeMirrorId = '';
-    let userPickedCh = false;
-
-    function resolveDownloadUrl(channelId, fileKey) {
-      const ch = (dlConfig.channels || []).find(c => c.id === channelId);
-      const f = dlConfig.files?.[fileKey];
-      if (!ch || !f?.file) return '';
-      if (ch.id === 'cn') {
-        const ready = (ch.mirrors || []).filter(m => m && m.ready && m.baseUrl);
-        const picked = ready.find(m => m.id === activeMirrorId) || ready[0];
-        return picked ? `${picked.baseUrl.replace(/\/+$/, '')}/${encodeURIComponent(f.file)}` : '';
-      }
-      return ch.baseUrl ? `${ch.baseUrl.replace(/\/+$/, '')}/${encodeURIComponent(f.file)}` : (ch.releasePage || '');
-    }
-
-    function renderDl() {
-      const verEl = document.getElementById('dl-ver');
-      if (verEl) verEl.textContent = `v${dlConfig.version || '0.1.0'}`;
-      document.querySelectorAll('#dl-os-tabs .dl-tab').forEach(b => b.classList.toggle('active', b.dataset.os === activeOs));
-      document.querySelectorAll('#dl-ch-tabs .dl-tab').forEach(b => b.classList.toggle('active', b.dataset.ch === activeCh));
-      const f = dlConfig.files?.[activeOs] || FALLBACK_DL.files[activeOs];
-      const href = resolveDownloadUrl(activeCh, activeOs) || `https://github.com/${dlConfig.githubRepo || 'Ytha2005/DueFlow'}/releases/latest`;
-      const isMac = activeOs === 'macArm64';
-      const tip = document.getElementById('mac-gatekeeper-tip');
-      if (tip) tip.style.display = isMac ? 'flex' : 'none';
-      const desc = isMac
-        ? '原生 Apple Silicon 安装包，拖入「应用程序」即可使用；后续支持应用内一键热更新。'
-        : '标准 Windows 64 位安装向导，内置独立登录态与后台自动同步；后续支持应用内一键热更新。';
-
-      document.getElementById('dl-panel').innerHTML = `
-        <div class="dl-info">
-          <h3>DueFlow for ${f.label}</h3>
-          <p>${desc}</p>
-          <div class="dl-cmd tabular">${f.file} · ${f.arch} · ${f.size}</div>
-        </div>
-        <a href="${href}" target="_blank" rel="noopener" class="btn-primary">立即下载</a>
-      `;
-    }
-
-    async function probeLatency(url, timeoutMs = 1600) {
-      if (!url) return null;
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-      const t0 = performance.now();
-      try {
-        await fetch(url + (url.includes('?') ? '&' : '?') + '_t=' + Date.now(), { mode: 'no-cors', cache: 'no-store', signal: ctrl.signal });
-        clearTimeout(timer);
-        return Math.max(1, Math.round(performance.now() - t0));
-      } catch {
-        clearTimeout(timer);
-        return null;
-      }
-    }
-
-    async function runSilentRouteProbe() {
-      if (userPickedCh) return;
-      const cn = (dlConfig.channels || []).find(c => c.id === 'cn');
-      const readyMirrors = (cn?.mirrors || []).filter(m => m && m.ready && m.baseUrl);
-      const [ghMs, mirrorRes] = await Promise.all([
-        probeLatency('https://github.com/favicon.ico', 1600),
-        Promise.all(readyMirrors.map(async m => ({ m, ms: await probeLatency(m.probeUrl || `${m.baseUrl}/ping.txt`, 1600) }))),
-      ]);
-      const alive = mirrorRes.filter(x => x.ms !== null).sort((a, b) => a.ms - b.ms);
-      if (alive.length) activeMirrorId = alive[0].m.id;
-      if (userPickedCh) return;
-      if (ghMs !== null && ghMs <= 900) activeCh = 'github';
-      else if (readyMirrors.length) activeCh = 'cn';
-      else activeCh = 'github';
-      renderDl();
-    }
-
-    document.querySelectorAll('#dl-os-tabs .dl-tab').forEach(b => b.addEventListener('click', () => {
-      activeOs = b.dataset.os;
-      renderDl();
-    }));
-    document.querySelectorAll('#dl-ch-tabs .dl-tab').forEach(b => b.addEventListener('click', () => {
-      userPickedCh = true;
-      activeCh = b.dataset.ch;
-      renderDl();
-    }));
-
-    const copyMacFix = document.getElementById('copy-mac-fix');
-    copyMacFix?.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText('xattr -cr /Applications/DueFlow.app');
-        copyMacFix.textContent = '已复制 ✓';
-        setTimeout(() => { copyMacFix.textContent = 'xattr -cr /Applications/DueFlow.app'; }, 1600);
-      } catch {}
-    });
-
-    fetch('downloads.json')
-      .then(r => (r.ok ? r.json() : null))
-      .then(data => { if (data && data.files) dlConfig = data; })
-      .catch(() => {})
-      .finally(() => {
-        renderDl();
-        runSilentRouteProbe();
-      });
-  </script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
