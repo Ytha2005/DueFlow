@@ -18,7 +18,7 @@ import {
   type UserTaskOverlay,
   type YuketangVariant,
 } from '@dueflow/core';
-import { app, BrowserWindow, ipcMain, powerMonitor, shell } from 'electron';
+import { app, BrowserWindow, ipcMain, net, powerMonitor, shell } from 'electron';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -618,12 +618,16 @@ export function startAppRuntime(ctx: DesktopRuntimeContext): void {
       isHotPatched: ctx.isHotPatched,
     }));
 
+    const electronFetch = ((input: string | URL | Request, init?: RequestInit) =>
+      net.fetch(input instanceof URL ? input.toString() : input, init)) as typeof fetch;
+
     ipcMain.handle('update:check', async () => {
       const res = await checkForHotUpdate({
         currentVersion: ctx.activeVersion,
         shellVersion: ctx.shellVersion,
         updatesDir: ctx.updatesDir,
         manifestUrls: getManifestUrls(),
+        fetchImpl: electronFetch,
         allowLocalHttp: Boolean(process.env.DUEFLOW_UPDATE_URL),
       });
       lastUpdateCheck = res;
@@ -637,6 +641,7 @@ export function startAppRuntime(ctx: DesktopRuntimeContext): void {
           shellVersion: ctx.shellVersion,
           updatesDir: ctx.updatesDir,
           manifestUrls: getManifestUrls(),
+          fetchImpl: electronFetch,
           allowLocalHttp: Boolean(process.env.DUEFLOW_UPDATE_URL),
         });
       }
@@ -644,6 +649,7 @@ export function startAppRuntime(ctx: DesktopRuntimeContext): void {
         checkResult: lastUpdateCheck,
         updatesDir: ctx.updatesDir,
         shellVersion: ctx.shellVersion,
+        fetchImpl: electronFetch,
         allowLocalHttp: Boolean(process.env.DUEFLOW_UPDATE_URL),
       });
     });

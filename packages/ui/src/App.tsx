@@ -20,11 +20,17 @@ import {
   RefreshCw,
   Sun,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getHostBridge } from './bridge';
 import { CaptureReviewModal } from './components/CaptureReviewModal';
 import { ConnectorsView } from './components/ConnectorsView';
 import { FocusView } from './components/FocusView';
+import { UpdateModal } from './components/UpdateModal';
+
+const UPDATE_REMIND_BACKOFF_MS = [60 * 60 * 1000, 2 * 60 * 60 * 1000, 4 * 60 * 60 * 1000];
+const UPDATE_POLL_INTERVAL_MS = 60 * 60 * 1000;
+const UPDATE_FOCUS_MIN_GAP_MS = 30 * 60 * 1000;
+const UPDATE_STARTUP_RETRY_MS = [4000, 12000, 30000];
 
 type NavTab = 'focus' | 'connectors';
 
@@ -43,10 +49,24 @@ export function App() {
   const [demoOverlays, setDemoOverlays] = useState<Record<string, UserTaskOverlay>>({});
   const [toast, setToast] = useState<string>('');
   const [updateInfo, setUpdateInfo] = useState<HotUpdateInfo | null>(null);
-  const [updateCheck, setUpdateCheck] = useState<HotUpdateCheckResult | null>(null);
-  const [updateState, setUpdateState] = useState<'idle' | 'checking' | 'installing' | 'ready'>('idle');
-  const [updateDismissed, setUpdateDismissed] = useState(false);
+  const [updateModalData, setUpdateModalData] = useState<HotUpdateCheckResult | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [captureState, setCaptureState] = useState<PlatformCaptureSessionState | null>(null);
+
+  const autoUpdateInFlightRef = useRef(false);
+  const lastAutoCheckAtRef = useRef(0);
+  const startupRetryAttemptRef = useRef(0);
+  const startupRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const deferredTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const deferredStateRef = useRef<{
+    key: string;
+    data: HotUpdateCheckResult;
+    count: number;
+    nextRemindAt: number;
+  } | null>(null);
+
+  const updateKeyOf = (r: HotUpdateCheckResult | null) =>
+    r?.available ? `${r.mode}:${r.latestVersion}` : '';
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -54,6 +74,105 @@ export function App() {
       setToast((cur) => (cur === msg ? '' : cur));
     }, 2600);
   };
+
+  const openUpdateModalIfAllowed = useCallback(
+    (res: HotUpdateCheckResult, opts?: { isStartup?: boolean; manual?: boolean }) => {
+      if (!res?.available) return;
+      const isMandatory = res.mode === 'full' && res.mandatory === true;
+      const key = updateKeyOf(res);
+      if (!isMandatory && !opts?.manual && !opts?.isStartup) {
+        const def = deferredStateRef.current;
+        if (def && def.key === key && Date.now() < def.nextRemindAt) {
+          return;
+        }
+      }
+      if (deferredTimerRef.current) {
+        clearTimeout(deferredTimerRef.current);
+        deferredTimerRef.current = null;
+      }
+      setUpdateModalData(res);
+    },
+    []
+  );
+
+  const runAutoUpdateCheck = useCallback(
+    async (opts?: { isStartup?: boolean; isReminder?: boolean }) => {
+      if (!bridge.checkForUpdate || autoUpdateInFlightRef.current) return false;
+      autoUpdateInFlightRef.current = true;
+      lastAutoCheckAtRef.current = Date.now();
+      try {
+        const res = await bridge.checkForUpdate();
+        if (startupRetryTimerRef.current) {
+          clearTimeout(startupRetryTimerRef.current);
+          startupRetryTimerRef.current = null;
+        }
+        startupRetryAttemptRef.current = 0;
+        if (res?.available) {
+          openUpdateModalIfAllowed(res, { isStartup: opts?.isStartup });
+        } else if (deferredStateRef.current) {
+          deferredStateRef.current = null;
+          if (deferredTimerRef.current) {
+            clearTimeout(deferredTimerRef.current);
+            deferredTimerRef.current = null;
+          }
+        }
+        return true;
+      } catch {
+        if (opts?.isStartup) {
+          const attempt = startupRetryAttemptRef.current;
+          if (attempt < UPDATE_STARTUP_RETRY_MS.length && !startupRetryTimerRef.current) {
+            startupRetryAttemptRef.current = attempt + 1;
+            startupRetryTimerRef.current = setTimeout(() => {
+              startupRetryTimerRef.current = null;
+              void runAutoUpdateCheck({ isStartup: true });
+            }, UPDATE_STARTUP_RETRY_MS[attempt]);
+          }
+        }
+        return false;
+      } finally {
+        autoUpdateInFlightRef.current = false;
+      }
+    },
+    [bridge, openUpdateModalIfAllowed]
+  );
+
+  const scheduleDeferredReminder = useCallback(() => {
+    if (deferredTimerRef.current) {
+      clearTimeout(deferredTimerRef.current);
+      deferredTimerRef.current = null;
+    }
+    const def = deferredStateRef.current;
+    if (!def) return;
+    const remaining = Math.max(1000, def.nextRemindAt - Date.now());
+    deferredTimerRef.current = setTimeout(() => {
+      deferredTimerRef.current = null;
+      const cur = deferredStateRef.current;
+      if (!cur || document.visibilityState !== 'visible') return;
+      void runAutoUpdateCheck({ isReminder: true }).then((ok) => {
+        if (!ok && document.visibilityState === 'visible') {
+          setUpdateModalData(cur.data);
+        }
+      });
+    }, remaining);
+  }, [runAutoUpdateCheck]);
+
+  const handleDeferUpdateModal = useCallback(() => {
+    const cur = updateModalData;
+    setUpdateModalData(null);
+    if (!cur?.available) return;
+    if (cur.mode === 'full' && cur.mandatory === true) return;
+    const key = updateKeyOf(cur);
+    const prev = deferredStateRef.current;
+    const count = (prev?.key === key ? prev.count : 0) + 1;
+    const waitMs = UPDATE_REMIND_BACKOFF_MS[Math.min(count - 1, UPDATE_REMIND_BACKOFF_MS.length - 1)];
+    deferredStateRef.current = {
+      key,
+      data: cur,
+      count,
+      nextRemindAt: Date.now() + waitMs,
+    };
+    scheduleDeferredReminder();
+  }, [updateModalData, scheduleDeferredReminder]);
 
   useEffect(() => {
     bridge.getStore().then(setStore).catch(() => {});
@@ -64,55 +183,87 @@ export function App() {
       setCaptureState(next)
     );
     const timer = setInterval(() => setNow(new Date()), 30000);
-    // Quietly check for hot updates 2.5s after desktop boot
-    const updateTimer = bridge.checkForUpdate
-      ? setTimeout(() => {
-          bridge
-            .checkForUpdate?.()
-            .then((res) => {
-              if (res?.available) setUpdateCheck(res);
-            })
-            .catch(() => {});
-        }, 2500)
-      : null;
+
+    // ForkLearn-style update poller: prompt immediately on every launch, poll every ~60m,
+    // check on visibility return (>=30m gap) and network reconnect.
+    let pollTimer: ReturnType<typeof setTimeout> | null = null;
+    const schedulePoll = () => {
+      const delay = UPDATE_POLL_INTERVAL_MS + Math.floor(Math.random() * 180000);
+      pollTimer = setTimeout(() => {
+        if (document.visibilityState === 'visible') {
+          void runAutoUpdateCheck();
+        }
+        schedulePoll();
+      }, delay);
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState !== 'visible') return;
+      const def = deferredStateRef.current;
+      if (def && Date.now() >= def.nextRemindAt) {
+        void runAutoUpdateCheck({ isReminder: true });
+        return;
+      }
+      if (Date.now() - lastAutoCheckAtRef.current > UPDATE_FOCUS_MIN_GAP_MS) {
+        void runAutoUpdateCheck();
+      }
+    };
+    const onOnline = () => {
+      void runAutoUpdateCheck();
+    };
+
+    if (bridge.checkForUpdate) {
+      void runAutoUpdateCheck({ isStartup: true });
+      schedulePoll();
+      document.addEventListener('visibilitychange', onVisibility);
+      window.addEventListener('online', onOnline);
+    }
+
     return () => {
       off?.();
       offCapture?.();
       clearInterval(timer);
-      if (updateTimer) clearTimeout(updateTimer);
+      if (pollTimer) clearTimeout(pollTimer);
+      if (startupRetryTimerRef.current) clearTimeout(startupRetryTimerRef.current);
+      if (deferredTimerRef.current) clearTimeout(deferredTimerRef.current);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('online', onOnline);
     };
-  }, [bridge]);
+  }, [bridge, runAutoUpdateCheck]);
 
   const handleManualCheckUpdate = async () => {
     if (!bridge.checkForUpdate) return;
-    setUpdateState('checking');
+    setCheckingUpdate(true);
     try {
       const res = await bridge.checkForUpdate();
-      setUpdateCheck(res);
-      setUpdateDismissed(false);
-      if (!res.available) {
+      if (res.available) {
+        openUpdateModalIfAllowed(res, { manual: true });
+      } else {
         showToast(`当前已是最新版本 v${res.currentVersion}`);
       }
     } catch (err) {
       showToast(err instanceof Error ? err.message : '检查更新失败');
     } finally {
-      setUpdateState((cur) => (cur === 'checking' ? 'idle' : cur));
+      setCheckingUpdate(false);
     }
   };
 
-  const handleInstallHotUpdate = async () => {
-    if (!bridge.installHotUpdate) return;
-    setUpdateState('installing');
-    try {
-      const res = await bridge.installHotUpdate();
-      if (res.ok) {
-        setUpdateState('ready');
-        showToast(`v${res.version} 已下载并校验通过，重启后生效`);
-      }
-    } catch (err) {
-      setUpdateState('idle');
-      showToast(err instanceof Error ? err.message : '热更新下载失败');
+  const handleInstallHotUpdateAndRelaunch = async () => {
+    if (!bridge.installHotUpdate) {
+      throw new Error('当前环境不支持增量热更新');
     }
+    const res = await bridge.installHotUpdate();
+    if (!res.ok) {
+      throw new Error('增量更新安装失败');
+    }
+    deferredStateRef.current = null;
+    if (deferredTimerRef.current) {
+      clearTimeout(deferredTimerRef.current);
+      deferredTimerRef.current = null;
+    }
+    setTimeout(() => {
+      void bridge.relaunchForUpdate?.();
+    }, 450);
   };
 
   useEffect(() => {
@@ -356,72 +507,6 @@ export function App() {
       {/* Main Content Stage */}
       <main className="flex-1 overflow-y-auto px-4 sm:px-6 py-6">
         <div className="max-w-4xl mx-auto">
-          {updateCheck?.available && !updateDismissed && (
-            <div
-              className="mb-5 px-4 py-2.5 rounded-lg border flex flex-wrap items-center justify-between gap-3 text-xs"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-strong)',
-              }}
-            >
-              <div className="min-w-0">
-                <span className="font-semibold">
-                  {updateState === 'ready'
-                    ? `DueFlow v${updateCheck.latestVersion} 已就绪`
-                    : `发现新版本 v${updateCheck.latestVersion}`}
-                </span>
-                {updateCheck.notes && (
-                  <span className="ml-2" style={{ color: 'var(--text-secondary)' }}>
-                    {updateCheck.notes.split('\n')[0]}
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                {updateState === 'ready' ? (
-                  <button
-                    type="button"
-                    onClick={() => void bridge.relaunchForUpdate?.()}
-                    className="px-3 py-1.5 rounded-md font-semibold text-white cursor-pointer"
-                    style={{ backgroundColor: 'var(--accent-strong)' }}
-                  >
-                    立即重启生效
-                  </button>
-                ) : updateCheck.mode === 'hot' ? (
-                  <button
-                    type="button"
-                    disabled={updateState === 'installing'}
-                    onClick={handleInstallHotUpdate}
-                    className="px-3 py-1.5 rounded-md font-semibold text-white cursor-pointer disabled:opacity-60"
-                    style={{ backgroundColor: 'var(--accent-strong)' }}
-                  >
-                    {updateState === 'installing'
-                      ? '正在下载校验...'
-                      : `一键热更新${updateCheck.size ? `（${Math.max(1, Math.round(updateCheck.size / 1024))} KB）` : ''}`}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => void bridge.openExternal(updateCheck.fullDownloadUrl)}
-                    className="px-3 py-1.5 rounded-md font-semibold text-white cursor-pointer"
-                    style={{ backgroundColor: 'var(--accent-strong)' }}
-                  >
-                    下载新版安装包
-                  </button>
-                )}
-                {!updateCheck.mandatory && updateState !== 'installing' && (
-                  <button
-                    type="button"
-                    onClick={() => setUpdateDismissed(true)}
-                    className="px-2 py-1 rounded-md cursor-pointer"
-                    style={{ color: 'var(--text-muted)' }}
-                  >
-                    稍后
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-
           {activeTab === 'focus' && (
             <FocusView
               tasks={displayTasks}
@@ -485,12 +570,22 @@ export function App() {
                   : undefined
               }
               updateInfo={updateInfo}
-              checkingUpdate={updateState === 'checking'}
+              checkingUpdate={checkingUpdate}
               onCheckUpdate={bridge.checkForUpdate ? handleManualCheckUpdate : undefined}
             />
           )}
         </div>
       </main>
+
+      {/* ForkLearn-style In-App Update Modal */}
+      {updateModalData?.available && (
+        <UpdateModal
+          updateCheck={updateModalData}
+          onInstallAndRelaunch={handleInstallHotUpdateAndRelaunch}
+          onOpenFullDownload={(url) => void bridge.openExternal(url)}
+          onDefer={handleDeferUpdateModal}
+        />
+      )}
 
       {/* Guided Platform Capture Review & Send Modal */}
       {captureState?.phase === 'review' && captureState.report && captureState.previewText && (

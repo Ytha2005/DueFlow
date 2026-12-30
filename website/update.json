@@ -1,16 +1,16 @@
 {
-  "version": "0.1.1",
+  "version": "0.1.2",
   "mandatory": false,
   "minShellVersion": "0.1.0",
   "publishedAt": "2026-12-30",
-  "notes": "新增「接入新平台」采集窗口：手动登录后采集脱敏接口结构并一键发送，支持 SSO 自动回跳",
+  "notes": "新增「接入新平台」采集窗口，支持手动登录后脱敏采集并一键发送；升级为弹窗式热更新，一键更新并自动重启；修复系统代理下热更新下载问题",
   "patch": {
-    "file": "DueFlow-0.1.1-patch.dfpatch",
-    "size": 168023,
-    "sha256": "7a4bbe1fa816c4a0546c99e886b536380fc4ae4d3a3618ecbfe14ce6687a601c",
+    "file": "DueFlow-0.1.2-patch.dfpatch",
+    "size": 169504,
+    "sha256": "429877d89595f7a5222b0d6489a49a4ff3d72fb706af4a412293a5adea1d4d2c",
     "urls": [
-      "https://pub-88819212f7fb4a5bb33f4fecda33450a.r2.dev/v0.1.1/DueFlow-0.1.1-patch.dfpatch",
-      "https://github.com/Ytha2005/DueFlow/releases/download/v0.1.1/DueFlow-0.1.1-patch.dfpatch"
+      "https://pub-88819212f7fb4a5bb33f4fecda33450a.r2.dev/v0.1.2/DueFlow-0.1.2-patch.dfpatch",
+      "https://github.com/Ytha2005/DueFlow/releases/download/v0.1.2/DueFlow-0.1.2-patch.dfpatch"
     ]
   },
   "fullDownloadUrl": "https://ythqwq.xyz/dueflow/#download"

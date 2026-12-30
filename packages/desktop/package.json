@@ -1,6 +1,6 @@
 {
   "name": "@dueflow/desktop",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "author": "DueFlow Contributors",
   "description": "DueFlow 跨平台桌面端（macOS arm64 / Windows x64）",
