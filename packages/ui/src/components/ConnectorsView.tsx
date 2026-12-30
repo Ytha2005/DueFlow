@@ -9,12 +9,14 @@ import {
   type HotUpdateInfo,
   type LoginMode,
   type MobileSyncConfig,
+  type PlatformCaptureSessionState,
   type PlatformConnectionState,
   type PlatformId,
   type PlatformRequestFeedback,
   type YuketangVariant,
 } from '@dueflow/core';
 import {
+  ArrowDown,
   Check,
   CheckCircle2,
   Copy,
@@ -22,11 +24,12 @@ import {
   LogIn,
   LogOut,
   QrCode,
+  Radar,
   RefreshCw,
   Send,
 } from 'lucide-react';
 import QRCode from 'qrcode';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { HostKind } from '../bridge';
 
 interface ConnectorsViewProps {
@@ -44,6 +47,10 @@ interface ConnectorsViewProps {
   onSubmitPlatformFeedback: (
     input: PlatformRequestFeedback
   ) => Promise<{ ok: true; message: string }>;
+  captureState?: PlatformCaptureSessionState | null;
+  onStartPlatformCapture?: (input: PlatformRequestFeedback) => Promise<void>;
+  onFinishPlatformCapture?: () => Promise<void>;
+  onCancelPlatformCapture?: () => Promise<void>;
   onUpdateMobileSync: (patch: Partial<MobileSyncConfig>) => void;
   onResetMobileKeys: () => void;
   onSyncMobileVault: () => Promise<string>;
@@ -81,6 +88,10 @@ export function ConnectorsView({
   onChangeYuketangVariant,
   onChangeCampusSchool,
   onSubmitPlatformFeedback,
+  captureState,
+  onStartPlatformCapture,
+  onFinishPlatformCapture,
+  onCancelPlatformCapture,
   onUpdateMobileSync,
   onResetMobileKeys,
   onSyncMobileVault,
@@ -97,12 +108,40 @@ export function ConnectorsView({
   const [vaultBusy, setVaultBusy] = useState(false);
   const [pairInput, setPairInput] = useState('');
 
-  // Platform addition request feedback form state
+  // Platform addition request feedback & guided capture state
   const [fbName, setFbName] = useState('');
   const [fbUrl, setFbUrl] = useState('');
   const [fbContact, setFbContact] = useState('');
   const [fbBusy, setFbBusy] = useState(false);
+  const [captureOpening, setCaptureOpening] = useState(false);
   const [fbStatus, setFbStatus] = useState<{ ok: boolean; text: string } | null>(null);
+  const captureSectionRef = useRef<HTMLElement | null>(null);
+  const fbNameInputRef = useRef<HTMLInputElement | null>(null);
+
+  const scrollToCaptureGuide = () => {
+    captureSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => fbNameInputRef.current?.focus(), 260);
+  };
+
+  const handleStartCapture = async () => {
+    if (!onStartPlatformCapture) return;
+    setCaptureOpening(true);
+    setFbStatus(null);
+    try {
+      await onStartPlatformCapture({
+        platformName: fbName,
+        platformUrl: fbUrl,
+        contact: fbContact,
+      });
+    } catch (err) {
+      setFbStatus({
+        ok: false,
+        text: err instanceof Error ? err.message : '无法打开采集窗口，请检查填写内容',
+      });
+    } finally {
+      setCaptureOpening(false);
+    }
+  };
 
   useEffect(() => {
     setServerDraft(mobileSync.serverUrl);
@@ -269,11 +308,22 @@ export function ConnectorsView({
 
   return (
     <div className="space-y-6">
-      {/* 5 Uniform Equal-Size Platform Rows — BOTH QR Login & Web Login Buttons Directly Visible */}
+      {/* Platform Rows */}
       <section className="space-y-2.5">
-        <h2 className="text-xs font-semibold px-1" style={{ color: 'var(--text-secondary)' }}>
-          教学平台账号
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+          <h2 className="text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
+            教学平台账号
+          </h2>
+          <button
+            type="button"
+            onClick={scrollToCaptureGuide}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer transition-opacity hover:opacity-90"
+            style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-strong)' }}
+          >
+            接入新平台
+            <ArrowDown className="w-3 h-3" />
+          </button>
+        </div>
 
         <div
           className="sheet rounded-lg divide-y overflow-hidden"
@@ -313,11 +363,23 @@ export function ConnectorsView({
                         )}
                       </div>
                       <div className="text-xs tabular-nums mt-0.5 truncate" style={{ color: 'var(--text-muted)' }}>
-                        {state?.connected
-                          ? `${state.accountName || '已登录'} · ${state.courseCount} 门课 · ${state.taskCount} 项 · ${formatSyncTime(state.lastSyncedAt)}`
-                          : pid === 'campus'
-                            ? '未连接 · 更多学校支持请在下方反馈'
-                            : '未连接'}
+                        {state?.connected ? (
+                          `${state.accountName || '已登录'} · ${state.courseCount} 门课 · ${state.taskCount} 项 · ${formatSyncTime(state.lastSyncedAt)}`
+                        ) : pid === 'campus' ? (
+                          <span>
+                            未连接 ·
+                            <button
+                              type="button"
+                              onClick={scrollToCaptureGuide}
+                              className="ml-1 underline underline-offset-2 font-medium cursor-pointer"
+                              style={{ color: 'var(--accent-strong)' }}
+                            >
+                              接入更多学校
+                            </button>
+                          </span>
+                        ) : (
+                          '未连接'
+                        )}
                       </div>
                     </div>
                   </div>
@@ -434,27 +496,100 @@ export function ConnectorsView({
         </div>
       </section>
 
-      {/* Other Platform Request Feedback -> Feishu Bot Webhook */}
-      <section className="sheet rounded-lg p-4 space-y-3">
-        <div>
-          <h3 className="text-sm font-semibold">其他平台 / 更多学校添加需求反馈</h3>
-          <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-            需要接入其他高校教务系统或作业平台？填写以下信息，提交后会直接推送给我们
-          </p>
+      {/* Platform Capture & Feedback Section */}
+      <section
+        ref={captureSectionRef}
+        className="sheet rounded-lg p-4 space-y-3.5"
+        style={{ borderColor: 'var(--border-strong)' }}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold">接入新平台</h3>
+          <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+            <span className="inline-flex items-center gap-1">
+              <span
+                className="w-4 h-4 rounded-full inline-flex items-center justify-center text-[10px] font-bold text-white"
+                style={{ backgroundColor: 'var(--accent-strong)' }}
+              >
+                1
+              </span>
+              填网址
+            </span>
+            <span style={{ color: 'var(--text-muted)' }}>→</span>
+            <span className="inline-flex items-center gap-1">
+              <span
+                className="w-4 h-4 rounded-full inline-flex items-center justify-center text-[10px] font-bold text-white"
+                style={{ backgroundColor: 'var(--accent-strong)' }}
+              >
+                2
+              </span>
+              登录并打开作业页
+            </span>
+            <span style={{ color: 'var(--text-muted)' }}>→</span>
+            <span className="inline-flex items-center gap-1">
+              <span
+                className="w-4 h-4 rounded-full inline-flex items-center justify-center text-[10px] font-bold text-white"
+                style={{ backgroundColor: 'var(--accent-strong)' }}
+              >
+                3
+              </span>
+              发送
+            </span>
+          </div>
         </div>
+
+        {captureState?.active &&
+          (captureState.phase === 'waiting_login' || captureState.phase === 'capturing') && (
+            <div
+              className="rounded-lg px-3.5 py-2 border flex flex-wrap items-center justify-between gap-2 text-xs"
+              style={{
+                backgroundColor:
+                  captureState.phase === 'capturing' ? 'var(--accent-soft)' : 'var(--amber-soft)',
+                borderColor: 'var(--border-hairline)',
+              }}
+            >
+              <span className="font-semibold">
+                {captureState.phase === 'capturing'
+                  ? `采集中 · ${captureState.capturedCount} 个接口`
+                  : `等待登录 · ${captureState.platformName}`}
+              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                {captureState.phase === 'capturing' && onFinishPlatformCapture && (
+                  <button
+                    type="button"
+                    onClick={() => void onFinishPlatformCapture()}
+                    className="px-2.5 py-1 rounded-md font-semibold text-white cursor-pointer"
+                    style={{ backgroundColor: 'var(--accent-strong)' }}
+                  >
+                    完成采集
+                  </button>
+                )}
+                {onCancelPlatformCapture && (
+                  <button
+                    type="button"
+                    onClick={() => void onCancelPlatformCapture()}
+                    className="px-2.5 py-1 rounded-md font-medium cursor-pointer"
+                    style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-secondary)' }}
+                  >
+                    取消
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
 
         <form onSubmit={handleSubmitFeedback} className="space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <label className="space-y-1 block">
-              <span className="text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+              <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
                 平台名称 *
               </span>
               <input
+                ref={fbNameInputRef}
                 type="text"
                 required
                 value={fbName}
                 onChange={(e) => setFbName(e.target.value)}
-                placeholder="如：XX大学教务系统 / PTA"
+                placeholder="如：XX大学教学平台 / PTA"
                 className="w-full rounded-lg px-3 py-2 text-xs outline-none border"
                 style={{
                   backgroundColor: 'var(--bg-canvas)',
@@ -465,7 +600,7 @@ export function ConnectorsView({
             </label>
 
             <label className="space-y-1 block">
-              <span className="text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+              <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
                 平台网址 *
               </span>
               <input
@@ -473,7 +608,7 @@ export function ConnectorsView({
                 required
                 value={fbUrl}
                 onChange={(e) => setFbUrl(e.target.value)}
-                placeholder="如：https://pintia.cn"
+                placeholder="粘贴看作业的网页网址"
                 className="w-full rounded-lg px-3 py-2 text-xs outline-none border"
                 style={{
                   backgroundColor: 'var(--bg-canvas)',
@@ -484,7 +619,7 @@ export function ConnectorsView({
             </label>
 
             <label className="space-y-1 block">
-              <span className="text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+              <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
                 联系方式 *
               </span>
               <input
@@ -492,7 +627,7 @@ export function ConnectorsView({
                 required
                 value={fbContact}
                 onChange={(e) => setFbContact(e.target.value)}
-                placeholder="微信号 / QQ / 邮箱"
+                placeholder="QQ / 微信 / 邮箱"
                 className="w-full rounded-lg px-3 py-2 text-xs outline-none border"
                 style={{
                   backgroundColor: 'var(--bg-canvas)',
@@ -511,15 +646,31 @@ export function ConnectorsView({
                 </span>
               )}
             </div>
-            <button
-              type="submit"
-              disabled={fbBusy}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white cursor-pointer disabled:opacity-60"
-              style={{ backgroundColor: 'var(--accent-strong)' }}
-            >
-              <Send className="w-3.5 h-3.5" />
-              {fbBusy ? '提交中...' : '提交反馈'}
-            </button>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="submit"
+                disabled={fbBusy || captureOpening}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium cursor-pointer disabled:opacity-60"
+                style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--text-primary)' }}
+              >
+                <Send className="w-3.5 h-3.5" />
+                {fbBusy ? '提交中...' : '提交反馈'}
+              </button>
+
+              {hostKind === 'electron' && onStartPlatformCapture && (
+                <button
+                  type="button"
+                  disabled={captureOpening || fbBusy}
+                  onClick={() => void handleStartCapture()}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer disabled:opacity-60"
+                  style={{ backgroundColor: 'var(--accent-strong)' }}
+                >
+                  <Radar className="w-3.5 h-3.5" />
+                  {captureOpening ? '打开中...' : '打开采集窗口'}
+                </button>
+              )}
+            </div>
           </div>
         </form>
       </section>

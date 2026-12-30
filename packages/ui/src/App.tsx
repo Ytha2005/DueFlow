@@ -6,7 +6,9 @@ import {
   type HotUpdateCheckResult,
   type HotUpdateInfo,
   type LoginMode,
+  type PlatformCaptureSessionState,
   type PlatformId,
+  type PlatformRequestFeedback,
   type TaskItem,
   type ThemeMode,
   type UserTaskOverlay,
@@ -20,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { getHostBridge } from './bridge';
+import { CaptureReviewModal } from './components/CaptureReviewModal';
 import { ConnectorsView } from './components/ConnectorsView';
 import { FocusView } from './components/FocusView';
 
@@ -43,6 +46,7 @@ export function App() {
   const [updateCheck, setUpdateCheck] = useState<HotUpdateCheckResult | null>(null);
   const [updateState, setUpdateState] = useState<'idle' | 'checking' | 'installing' | 'ready'>('idle');
   const [updateDismissed, setUpdateDismissed] = useState(false);
+  const [captureState, setCaptureState] = useState<PlatformCaptureSessionState | null>(null);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -54,7 +58,11 @@ export function App() {
   useEffect(() => {
     bridge.getStore().then(setStore).catch(() => {});
     bridge.getUpdateInfo?.().then(setUpdateInfo).catch(() => {});
+    bridge.getPlatformCaptureState?.().then(setCaptureState).catch(() => {});
     const off = window.dueflowDesktop?.onStoreUpdated?.((next) => setStore(next));
+    const offCapture = window.dueflowDesktop?.onCaptureStateUpdated?.((next) =>
+      setCaptureState(next)
+    );
     const timer = setInterval(() => setNow(new Date()), 30000);
     // Quietly check for hot updates 2.5s after desktop boot
     const updateTimer = bridge.checkForUpdate
@@ -69,6 +77,7 @@ export function App() {
       : null;
     return () => {
       off?.();
+      offCapture?.();
       clearInterval(timer);
       if (updateTimer) clearTimeout(updateTimer);
     };
@@ -206,6 +215,34 @@ export function App() {
   const handleLogoutPlatform = async (platform: PlatformId) => {
     setStore(await bridge.logoutPlatform(platform));
     showToast('已清除该平台登录态');
+  };
+
+  const handleStartPlatformCapture = async (input: PlatformRequestFeedback) => {
+    if (!bridge.startPlatformCapture) return;
+    const next = await bridge.startPlatformCapture(input);
+    setCaptureState(next);
+  };
+
+  const handleFinishPlatformCapture = async () => {
+    if (!bridge.finishPlatformCapture) return;
+    const next = await bridge.finishPlatformCapture();
+    setCaptureState(next);
+  };
+
+  const handleCancelPlatformCapture = async () => {
+    if (!bridge.cancelPlatformCapture) return;
+    const next = await bridge.cancelPlatformCapture();
+    setCaptureState(next);
+  };
+
+  const handleRecapture = async () => {
+    if (!bridge.startPlatformCapture || !captureState) return;
+    const next = await bridge.startPlatformCapture({
+      platformName: captureState.platformName,
+      platformUrl: captureState.platformUrl,
+      contact: captureState.contact,
+    });
+    setCaptureState(next);
   };
 
   const themeIcon =
@@ -411,6 +448,16 @@ export function App() {
               onChangeYuketangVariant={async (v) => setStore(await bridge.setYuketangVariant(v))}
               onChangeCampusSchool={async (s) => setStore(await bridge.setCampusSchool(s))}
               onSubmitPlatformFeedback={(input) => bridge.submitPlatformFeedback(input)}
+              captureState={captureState}
+              onStartPlatformCapture={
+                bridge.startPlatformCapture ? handleStartPlatformCapture : undefined
+              }
+              onFinishPlatformCapture={
+                bridge.finishPlatformCapture ? handleFinishPlatformCapture : undefined
+              }
+              onCancelPlatformCapture={
+                bridge.cancelPlatformCapture ? handleCancelPlatformCapture : undefined
+              }
               onUpdateMobileSync={async (patch) =>
                 setStore(await bridge.updateMobileSyncConfig(patch))
               }
@@ -444,6 +491,32 @@ export function App() {
           )}
         </div>
       </main>
+
+      {/* Guided Platform Capture Review & Send Modal */}
+      {captureState?.phase === 'review' && captureState.report && captureState.previewText && (
+        <CaptureReviewModal
+          report={captureState.report}
+          previewText={captureState.previewText}
+          onSubmit={async () => {
+            if (!bridge.submitPlatformCapture) {
+              throw new Error('当前环境不支持发送采集报告');
+            }
+            const res = await bridge.submitPlatformCapture();
+            showToast(res.message);
+            return res;
+          }}
+          onExportJson={async () => {
+            if (!bridge.exportPlatformCaptureJson) {
+              return { saved: false };
+            }
+            const res = await bridge.exportPlatformCaptureJson();
+            if (res.saved) showToast('已导出本地脱敏 JSON');
+            return res;
+          }}
+          onRecapture={handleRecapture}
+          onClose={handleCancelPlatformCapture}
+        />
+      )}
 
       {/* Floating Toast */}
       {toast && (

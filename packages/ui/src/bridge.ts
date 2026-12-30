@@ -17,6 +17,7 @@ import {
   type HotUpdateInstallResult,
   type LoginMode,
   type MobileSyncConfig,
+  type PlatformCaptureSessionState,
   type PlatformId,
   type PlatformRequestFeedback,
   type SyncVaultPayload,
@@ -35,6 +36,13 @@ export interface HostBridge {
   setYuketangVariant(variant: YuketangVariant): Promise<DueFlowStoreData>;
   setCampusSchool(school: CampusSchoolId): Promise<DueFlowStoreData>;
   submitPlatformFeedback(input: PlatformRequestFeedback): Promise<{ ok: true; message: string }>;
+  startPlatformCapture?(input: PlatformRequestFeedback): Promise<PlatformCaptureSessionState>;
+  beginPlatformCapture?(): Promise<PlatformCaptureSessionState>;
+  finishPlatformCapture?(): Promise<PlatformCaptureSessionState>;
+  cancelPlatformCapture?(): Promise<PlatformCaptureSessionState>;
+  getPlatformCaptureState?(): Promise<PlatformCaptureSessionState>;
+  submitPlatformCapture?(): Promise<{ ok: true; partsSent: number; message: string }>;
+  exportPlatformCaptureJson?(): Promise<{ saved: boolean; filePath?: string }>;
   updateTaskOverlay(
     taskId: string,
     patch: Partial<Omit<UserTaskOverlay, 'updatedAt'>>
@@ -62,6 +70,7 @@ declare global {
     dueflowDesktop?: {
       invoke<T = unknown>(channel: string, payload?: unknown): Promise<T>;
       onStoreUpdated?(cb: (store: DueFlowStoreData) => void): () => void;
+      onCaptureStateUpdated?(cb: (state: PlatformCaptureSessionState) => void): () => void;
     };
   }
 }
@@ -104,6 +113,16 @@ function createElectronBridge(): HostBridge {
       api.invoke<DueFlowStoreData>('store:setCampusSchool', { school }),
     submitPlatformFeedback: (input) =>
       api.invoke<{ ok: true; message: string }>('feedback:submitPlatform', input),
+    startPlatformCapture: (input) =>
+      api.invoke<PlatformCaptureSessionState>('capture:start', input),
+    beginPlatformCapture: () => api.invoke<PlatformCaptureSessionState>('capture:begin'),
+    finishPlatformCapture: () => api.invoke<PlatformCaptureSessionState>('capture:finish'),
+    cancelPlatformCapture: () => api.invoke<PlatformCaptureSessionState>('capture:cancel'),
+    getPlatformCaptureState: () => api.invoke<PlatformCaptureSessionState>('capture:getState'),
+    submitPlatformCapture: () =>
+      api.invoke<{ ok: true; partsSent: number; message: string }>('capture:submit'),
+    exportPlatformCaptureJson: () =>
+      api.invoke<{ saved: boolean; filePath?: string }>('capture:exportJson'),
     updateTaskOverlay: (taskId, patch) =>
       api.invoke<DueFlowStoreData>('task:updateOverlay', { taskId, patch }),
     openPlatformLogin: (platform, mode = 'qr') =>

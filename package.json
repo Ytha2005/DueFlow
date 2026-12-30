@@ -1,6 +1,6 @@
 {
   "name": "dueflow-monorepo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "DueFlow — 面向中国大学生的纯本地、只读多平台作业与 DDL 一站式聚合看板（Electron 桌面端 + Chrome/Edge 插件 + E2EE 手机 PWA）",
   "license": "MIT",

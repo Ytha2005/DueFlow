@@ -40,6 +40,7 @@ import {
   resolvePlatformFromUrl,
 } from './login-window.js';
 import { runDesktopMobileVaultSync } from './mobile-sync.js';
+import { PlatformCaptureManager } from './platform-capture.js';
 import { AtomicJsonStore } from './store.js';
 
 export interface DesktopRuntimeContext {
@@ -72,6 +73,18 @@ export function startAppRuntime(ctx: DesktopRuntimeContext): void {
   let autoSyncRunning = false;
   let lastAutoSyncAt = 0;
   let lastUpdateCheck: HotUpdateCheckResult | null = null;
+
+  const captureManager = new PlatformCaptureManager({
+    rendererDir: ctx.rendererDir,
+    preloadPath: ctx.preloadPath,
+    getSourceLabel: () => `DueFlow Desktop (${process.platform} v${ctx.activeVersion})`,
+    getMainWindow: () => mainWindow,
+    onStateChange: (captureState) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('capture:stateUpdated', captureState);
+      }
+    },
+  });
 
   const getManifestUrls = (): string[] => {
     const override = process.env.DUEFLOW_UPDATE_URL?.trim();
@@ -518,6 +531,44 @@ export function startAppRuntime(ctx: DesktopRuntimeContext): void {
       });
     });
 
+    ipcMain.handle('capture:start', async (_e, input: PlatformRequestFeedback) => {
+      return captureManager.startSession(input);
+    });
+
+    ipcMain.handle('capture:begin', async () => {
+      return captureManager.beginCapturing();
+    });
+
+    ipcMain.handle('capture:finish', async () => {
+      return captureManager.finishCapturing();
+    });
+
+    ipcMain.handle('capture:cancel', async () => {
+      return captureManager.cancelSession();
+    });
+
+    ipcMain.handle(
+      'capture:navigate',
+      (
+        _e,
+        { action, url }: { action: 'back' | 'forward' | 'reload' | 'home' | 'goto'; url?: string }
+      ) => {
+        captureManager.navigate(action, url);
+      }
+    );
+
+    ipcMain.handle('capture:getState', () => {
+      return captureManager.getState();
+    });
+
+    ipcMain.handle('capture:submit', async () => {
+      return captureManager.submitCurrentReport();
+    });
+
+    ipcMain.handle('capture:exportJson', async () => {
+      return captureManager.exportCurrentReportJson();
+    });
+
     ipcMain.handle('app:openMainWindow', () => {
       openOrFocusMainWindow();
     });
@@ -752,6 +803,7 @@ export function startAppRuntime(ctx: DesktopRuntimeContext): void {
 
   app.on('before-quit', () => {
     isQuitting = true;
+    void captureManager.dispose();
     if (keepAliveInterval) clearInterval(keepAliveInterval);
     if (autoSyncInterval) clearInterval(autoSyncInterval);
     if (resumeKeepAliveTimer) clearTimeout(resumeKeepAliveTimer);

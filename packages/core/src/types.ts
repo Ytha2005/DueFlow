@@ -135,6 +135,78 @@ export interface PlatformRequestFeedback {
   contact: string;
 }
 
+export type PlatformCapturePhase =
+  | 'idle'
+  | 'waiting_login'
+  | 'capturing'
+  | 'review'
+  | 'closed';
+
+export interface PlatformCaptureCookieMeta {
+  domain: string;
+  name: string;
+  httpOnly: boolean;
+  secure: boolean;
+  sameSite?: string;
+}
+
+export interface PlatformCaptureStorageMeta {
+  origin: string;
+  area: 'localStorage' | 'sessionStorage';
+  key: string;
+  valueShape: string;
+}
+
+export interface PlatformCaptureEndpoint {
+  method: string;
+  origin: string;
+  pathname: string;
+  queryKeys: string[];
+  status: number;
+  contentType: string;
+  requestHeaderHints: Record<string, string>;
+  requestBodySample?: unknown;
+  responseBodySample?: unknown;
+  relevance: 'high' | 'medium' | 'low';
+  hits: number;
+}
+
+export interface PlatformCaptureReport {
+  schemaVersion: 1;
+  capturedAt: string;
+  sourceLabel: string;
+  platformName: string;
+  platformUrl: string;
+  contact: string;
+  visitedPages: string[];
+  cookieMeta: PlatformCaptureCookieMeta[];
+  storageMeta: PlatformCaptureStorageMeta[];
+  endpoints: PlatformCaptureEndpoint[];
+  stats: {
+    totalObservedRequests: number;
+    retainedEndpoints: number;
+    highRelevanceEndpoints: number;
+    truncatedByBudget: boolean;
+  };
+}
+
+export interface PlatformCaptureSessionState {
+  active: boolean;
+  phase: PlatformCapturePhase;
+  platformName: string;
+  platformUrl: string;
+  contact: string;
+  currentUrl: string;
+  visitedPages: string[];
+  capturedCount: number;
+  highRelevanceCount: number;
+  loginPageWarning?: boolean;
+  startedAt?: string;
+  error?: string;
+  report?: PlatformCaptureReport;
+  previewText?: string;
+}
+
 export interface DueFlowStoreData {
   version: number;
   dataMode: DataMode;

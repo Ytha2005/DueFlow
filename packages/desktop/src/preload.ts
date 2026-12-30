@@ -1,4 +1,4 @@
-import type { DueFlowStoreData } from '@dueflow/core';
+import type { DueFlowStoreData, PlatformCaptureSessionState } from '@dueflow/core';
 import { contextBridge, ipcRenderer } from 'electron';
 
 const ALLOWED_CHANNELS = new Set([
@@ -16,6 +16,14 @@ const ALLOWED_CHANNELS = new Set([
   'app:openExternal',
   'app:openMainWindow',
   'feedback:submitPlatform',
+  'capture:start',
+  'capture:begin',
+  'capture:finish',
+  'capture:cancel',
+  'capture:navigate',
+  'capture:getState',
+  'capture:submit',
+  'capture:exportJson',
   'mobileSync:updateConfig',
   'mobileSync:resetKeys',
   'mobileSync:syncNow',
@@ -38,5 +46,12 @@ contextBridge.exposeInMainWorld('dueflowDesktop', {
     };
     ipcRenderer.on('store:updated', listener);
     return () => ipcRenderer.removeListener('store:updated', listener);
+  },
+  onCaptureStateUpdated(callback: (state: PlatformCaptureSessionState) => void) {
+    const listener = (_event: Electron.IpcRendererEvent, data: PlatformCaptureSessionState) => {
+      callback(data);
+    };
+    ipcRenderer.on('capture:stateUpdated', listener);
+    return () => ipcRenderer.removeListener('capture:stateUpdated', listener);
   },
 });

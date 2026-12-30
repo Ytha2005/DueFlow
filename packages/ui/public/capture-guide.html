@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DueFlow 采集引导栏</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        overflow: hidden;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+          "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        background: #ffffff;
+        color: #111827;
+      }
+
+      .bar {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+        transition: background-color 180ms ease;
+      }
+
+      .bar.phase-waiting {
+        background: #fffbeb;
+      }
+      .bar.phase-capturing {
+        background: #ecfdf5;
+      }
+
+      .top-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 16px 0 16px;
+      }
+
+      .stepper {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .step {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 9px;
+        border-radius: 999px;
+        color: #6b7280;
+        background: rgba(15, 23, 42, 0.05);
+      }
+
+      .step-num {
+        width: 16px;
+        height: 16px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+        background: rgba(15, 23, 42, 0.12);
+        color: #374151;
+      }
+
+      .step.active-warn {
+        background: #fef3c7;
+        color: #92400e;
+      }
+      .step.active-warn .step-num {
+        background: #d97706;
+        color: #ffffff;
+      }
+
+      .step.active-ok {
+        background: #d1fae5;
+        color: #065f46;
+      }
+      .step.active-ok .step-num {
+        background: #059669;
+        color: #ffffff;
+      }
+
+      .step.done {
+        background: rgba(5, 150, 105, 0.1);
+        color: #047857;
+      }
+      .step.done .step-num {
+        background: #059669;
+        color: #ffffff;
+      }
+
+      .sep {
+        color: #9ca3af;
+        font-size: 11px;
+      }
+
+      .right-tools {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .nav-btn {
+        border: 1px solid rgba(15, 23, 42, 0.12);
+        background: #ffffff;
+        color: #374151;
+        height: 24px;
+        min-width: 24px;
+        padding: 0 7px;
+        border-radius: 6px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .nav-btn:hover {
+        background: #f3f4f6;
+      }
+
+      .url-input {
+        width: 240px;
+        height: 24px;
+        font-size: 11px;
+        color: #374151;
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(15, 23, 42, 0.12);
+        border-radius: 6px;
+        padding: 0 8px;
+        outline: none;
+      }
+      .url-input:focus {
+        border-color: #059669;
+        background: #ffffff;
+      }
+
+      .main-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 4px 16px 11px 16px;
+      }
+
+      .headline {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: 15px;
+        font-weight: 700;
+        color: #111827;
+        min-width: 0;
+      }
+
+      .pulse-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        background: #059669;
+        animation: pulse 1.5s infinite;
+        flex-shrink: 0;
+      }
+
+      @keyframes pulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.55);
+        }
+        70% {
+          box-shadow: 0 0 0 8px rgba(5, 150, 105, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(5, 150, 105, 0);
+        }
+      }
+
+      .count-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        background: #059669;
+        color: #ffffff;
+      }
+
+      .count-pill.muted {
+        background: #ffffff;
+        color: #374151;
+        border: 1px solid rgba(15, 23, 42, 0.12);
+      }
+
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .primary-btn {
+        border: none;
+        border-radius: 8px;
+        padding: 9px 18px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #ffffff;
+        background: #047857;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .primary-btn:hover {
+        background: #065f46;
+      }
+      .primary-btn:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+
+      .ghost-btn {
+        border: 1px solid rgba(15, 23, 42, 0.14);
+        background: #ffffff;
+        color: #4b5563;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .ghost-btn:hover {
+        background: #f3f4f6;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="bar" class="bar phase-waiting">
+      <div class="top-row">
+        <div class="stepper">
+          <span id="step1" class="step active-warn">
+            <span class="step-num">1</span>
+            登录
+          </span>
+          <span class="sep">→</span>
+          <span id="step2" class="step">
+            <span class="step-num">2</span>
+            打开作业页
+          </span>
+          <span class="sep">→</span>
+          <span id="step3" class="step">
+            <span class="step-num">3</span>
+            发送
+          </span>
+        </div>
+
+        <div class="right-tools">
+          <button id="btnBack" class="nav-btn" type="button" title="返回">←</button>
+          <button id="btnForward" class="nav-btn" type="button" title="前进">→</button>
+          <button id="btnReload" class="nav-btn" type="button" title="刷新">↻</button>
+          <button id="btnHome" class="nav-btn" type="button" title="回到目标网址">首页</button>
+          <input id="urlInput" class="url-input" type="text" value="" placeholder="输入网址回车跳转" />
+        </div>
+      </div>
+
+      <div class="main-row">
+        <div id="headline" class="headline">
+          登录后点击「开始采集」
+        </div>
+
+        <div class="actions">
+          <button id="btnCancel" class="ghost-btn" type="button">取消</button>
+          <button id="btnPrimary" class="primary-btn" type="button">开始采集</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const api = window.dueflowDesktop;
+      const bar = document.getElementById('bar');
+      const step1 = document.getElementById('step1');
+      const step2 = document.getElementById('step2');
+      const step3 = document.getElementById('step3');
+      const urlInput = document.getElementById('urlInput');
+      const headline = document.getElementById('headline');
+      const btnPrimary = document.getElementById('btnPrimary');
+      const btnCancel = document.getElementById('btnCancel');
+      const btnBack = document.getElementById('btnBack');
+      const btnForward = document.getElementById('btnForward');
+      const btnReload = document.getElementById('btnReload');
+      const btnHome = document.getElementById('btnHome');
+
+      let currentPhase = 'waiting_login';
+      let busy = false;
+
+      function render(state) {
+        if (!state) return;
+        currentPhase = state.phase || 'waiting_login';
+        const displayUrl = state.currentUrl || state.platformUrl || '';
+        if (document.activeElement !== urlInput) {
+          urlInput.value = displayUrl;
+        }
+        urlInput.title = displayUrl;
+
+        if (currentPhase === 'capturing') {
+          bar.className = 'bar phase-capturing';
+          step1.className = 'step done';
+          step1.innerHTML = '<span class="step-num">✓</span>已登录';
+          step2.className = 'step active-ok';
+          step2.innerHTML = '<span class="step-num">2</span>采集中';
+          step3.className = 'step';
+
+          const count = state.capturedCount || 0;
+          const pillClass = count > 0 ? 'count-pill' : 'count-pill muted';
+          headline.innerHTML = `<span class="pulse-dot"></span>打开「课程」和「作业」页面<span class="${pillClass}">已采集 ${count} 个接口</span>`;
+          btnPrimary.textContent = '完成采集';
+          btnPrimary.disabled = busy;
+        } else {
+          bar.className = 'bar phase-waiting';
+          step1.className = 'step active-warn';
+          step1.innerHTML = '<span class="step-num">1</span>登录';
+          step2.className = 'step';
+          step2.innerHTML = '<span class="step-num">2</span>打开作业页';
+          step3.className = 'step';
+
+          headline.textContent = '登录后点击「开始采集」';
+          btnPrimary.textContent = '开始采集';
+          btnPrimary.disabled = busy;
+        }
+      }
+
+      btnPrimary.addEventListener('click', async () => {
+        if (!api || busy) return;
+        busy = true;
+        btnPrimary.disabled = true;
+        try {
+          if (currentPhase === 'waiting_login') {
+            btnPrimary.textContent = '启动中...';
+            const next = await api.invoke('capture:begin');
+            render(next);
+          } else if (currentPhase === 'capturing') {
+            btnPrimary.textContent = '生成中...';
+            await api.invoke('capture:finish');
+          }
+        } finally {
+          busy = false;
+          btnPrimary.disabled = false;
+        }
+      });
+
+      btnCancel.addEventListener('click', () => {
+        if (api) void api.invoke('capture:cancel');
+      });
+      btnBack.addEventListener('click', () => {
+        if (api) void api.invoke('capture:navigate', { action: 'back' });
+      });
+      btnForward.addEventListener('click', () => {
+        if (api) void api.invoke('capture:navigate', { action: 'forward' });
+      });
+      btnReload.addEventListener('click', () => {
+        if (api) void api.invoke('capture:navigate', { action: 'reload' });
+      });
+      btnHome.addEventListener('click', () => {
+        if (api) void api.invoke('capture:navigate', { action: 'home' });
+      });
+      urlInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && api) {
+          void api.invoke('capture:navigate', { action: 'goto', url: urlInput.value });
+          urlInput.blur();
+        }
+      });
+
+      if (api) {
+        api.onCaptureStateUpdated?.((state) => render(state));
+        api.invoke('capture:getState').then(render).catch(() => {});
+      }
+    </script>
+  </body>
+</html>
