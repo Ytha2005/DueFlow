@@ -417,7 +417,13 @@ export function ConnectorsView({
                       <select
                         aria-label="选择高校"
                         value={campusSchool || 'xjtu'}
-                        onChange={(e) => onChangeCampusSchool(e.target.value as CampusSchoolId)}
+                        onChange={(e) => {
+                          if (e.target.value === '__other__') {
+                            scrollToCaptureGuide();
+                            return;
+                          }
+                          onChangeCampusSchool(e.target.value as CampusSchoolId);
+                        }}
                         className="px-2.5 py-1.5 rounded-lg text-xs outline-none border mr-1 cursor-pointer"
                         style={{
                           backgroundColor: 'var(--bg-canvas)',
@@ -433,6 +439,7 @@ export function ConnectorsView({
                             </option>
                           );
                         })}
+                        <option value="__other__">其他平台请在下方接入</option>
                       </select>
                     )}
 
